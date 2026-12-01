@@ -42,6 +42,10 @@ public final class ShaderParameters {
    public static final String CONFIG_PREFIX = "$";
    public static final String UNIFORM_PREFIX = "uniform:";
 
+   /** Built-in brightness uniform, also available as {@code uBrightness}. */
+   public static final String BRIGHTNESS = "brightness";
+   public static final String BRIGHTNESS_ALT = "uBrightness";
+
    public static final String ENABLED = "enabled";
    public static final String GLOBAL = "global";
    public static final String DEPTH_BUFFER = "depthBuffer";
@@ -134,6 +138,25 @@ public final class ShaderParameters {
 
       integer = getInteger(parameters, SHADOW_DISTANCE);
       if (integer != null) shader.shadowDistance = Math.max(1, integer);
+   }
+
+   /**
+    * Reads the built-in brightness config value from a parameter map. Missing
+    * or invalid values fall back to 1.0. Any other number is passed through as
+    * a regular config value.
+    */
+   public static float getBrightness(Map<String, Object> parameters) {
+      Double value = getDouble(parameters, BRIGHTNESS);
+
+      if (value == null) {
+         value = getDouble(parameters, BRIGHTNESS_ALT);
+      }
+
+      if (value == null || Double.isNaN(value) || Double.isInfinite(value)) {
+         return 1.0F;
+      }
+
+      return value.floatValue();
    }
 
    /**

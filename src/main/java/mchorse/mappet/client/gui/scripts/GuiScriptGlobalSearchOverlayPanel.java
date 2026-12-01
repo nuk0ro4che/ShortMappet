@@ -61,16 +61,40 @@ public class GuiScriptGlobalSearchOverlayPanel extends GuiOverlayPanel
             Map<String, List<ScriptSearchResult>> grouped = new LinkedHashMap<>();
             for (ScriptSearchResult result : found)
             {
-                grouped.computeIfAbsent(result.script, (key) -> new ArrayList<>()).add(result);
+                if (result == null)
+                {
+                    continue;
+                }
+
+                List<ScriptSearchResult> group = grouped.computeIfAbsent(result.script, (key) -> new ArrayList<>());
+                boolean duplicate = false;
+                for (ScriptSearchResult existing : group)
+                {
+                    if (existing.line == result.line && existing.column == result.column && existing.text.equals(result.text))
+                    {
+                        duplicate = true;
+                        break;
+                    }
+                }
+
+                if (!duplicate)
+                {
+                    group.add(result);
+                }
             }
 
             for (Map.Entry<String, List<ScriptSearchResult>> group : grouped.entrySet())
             {
-                String header = "{} " + group.getKey() + " (" + group.getValue().size() + ")";
+                String header = group.getKey() + " (" + group.getValue().size() + ")";
                 this.results.list.add(header);
                 for (ScriptSearchResult result : group.getValue())
                 {
                     String label = "    [" + result.line + "]  " + result.text;
+                    if (this.entries.containsKey(label))
+                    {
+                        label += "  (" + result.script + " #" + result.column + ")";
+                    }
+
                     this.entries.put(label, result);
                     this.results.list.add(label);
                 }

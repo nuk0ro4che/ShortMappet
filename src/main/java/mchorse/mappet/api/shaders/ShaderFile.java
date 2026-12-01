@@ -11,7 +11,7 @@ import net.minecraft.class_2487;
 
 public class ShaderFile extends AbstractData {
    public static final String DEFAULT_VERTEX = "#version 120\n\nvarying vec2 texCoord;\n\nvoid main() {\n    texCoord = gl_MultiTexCoord0.xy;\n    gl_Position = gl_Vertex;\n}";
-   public static final String DEFAULT_FRAGMENT = "#version 120\n\nuniform sampler2D colorTex;\nvarying vec2 texCoord;\n\nvoid main() {\n    gl_FragColor = texture2D(colorTex, texCoord);\n}";
+   public static final String DEFAULT_FRAGMENT = "#version 120\n\nuniform sampler2D colorTex;\nuniform float brightness;\nvarying vec2 texCoord;\n\nvoid main() {\n    vec4 color = texture2D(colorTex, texCoord);\n    gl_FragColor = vec4(color.rgb * brightness, color.a);\n}";
 
    public boolean enabled = true;
    public boolean global;

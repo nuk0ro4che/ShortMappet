@@ -89,53 +89,44 @@ void disableJump(boolean disabled);
 
 
 
-   boolean applyShader(String id, boolean ui, boolean hud);
+   /**
+    * Applies a saved shader to the given layer: {@code world}, {@code ui},
+    * {@code hud} or {@code all} (case-insensitive).
+    */
+   boolean applyShader(String id, String target);
 
    /**
-    * Applies a shader with runtime parameters. Keys are uploaded as GLSL
-    * uniforms, while reserved keys such as {@code renderOnHand},
-    * {@code blendMode} or {@code passes} override the shader configuration for
-    * this application only.
+    * Applies a shader with config values. Keys are uploaded as GLSL uniforms
+    * with the same name, so a shader can declare {@code uniform int mode;} or
+    * {@code uniform bool enabled;} and scripts can change those values.
+    * Reserved keys such as {@code renderOnHand}, {@code blendMode} or
+    * {@code passes} override the shader file configuration for this
+    * application only; {@code brightness} is a built-in uniform with a
+    * default of 1.0.
+    */
+   boolean applyShader(String id, String target, Map<String, Object> parameters);
+
+   /**
+    * Applies a shader to the world layer with runtime parameters.
     */
    boolean applyShader(String id, Map<String, Object> parameters);
 
-   boolean applyShader(String id, boolean ui, boolean hud, Map<String, Object> parameters);
-
    
+   /**
+    * Removes the shader from the world layer.
+    */
    void removeShader();
 
-   void removeShader(String id);
-
-   
-   void removeShader(boolean ui, boolean hud);
-
-   void removeShader(String id, boolean ui, boolean hud);
-
-   
-
-
-
-   boolean applyUIShader(String id);
-
-   boolean applyUIShader(String id, Map<String, Object> parameters);
-
-   
-   void removeUIShader();
-
-   void removeUIShader(String id);
+   /**
+    * Removes the shader from the given layer ({@code world}, {@code ui},
+    * {@code hud} or {@code all}).
+    */
+   void removeShader(String target);
 
    
 
 
 
-   boolean applyHUDShader(String id);
-
-   boolean applyHUDShader(String id, Map<String, Object> parameters);
-
-   
-   void removeHUDShader();
-
-   void removeHUDShader(String id);
 
    void openWeb(String url);
 

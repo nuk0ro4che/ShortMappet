@@ -3,6 +3,7 @@ package mchorse.mappet.client.gui.scripts;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.Callable;
 import java.util.function.Consumer;
@@ -21,6 +22,7 @@ import mchorse.mappet.client.gui.utils.overlays.GuiOverlayPanel;
 import mchorse.mclib.client.gui.framework.elements.GuiScrollElement;
 import mchorse.mclib.client.gui.framework.elements.IGuiElement;
 import mchorse.mclib.client.gui.framework.elements.buttons.GuiIconElement;
+import mchorse.mclib.client.gui.framework.elements.buttons.GuiToggleElement;
 import mchorse.mclib.client.gui.framework.elements.list.GuiListElement;
 import mchorse.mclib.client.gui.framework.elements.list.GuiSearchListElement;
 import mchorse.mclib.client.gui.utils.GuiUtils;
@@ -38,6 +40,8 @@ public class GuiDocumentationOverlayPanel extends GuiOverlayPanel {
    public GuiDocEntrySearchList list;
    public GuiScrollElement documentation;
    public GuiIconElement javadocs;
+   private final GuiToggleElement globalMethods;
+   private boolean globalMethodSearch;
 
    public static List<DocClass> search(String text) {
       List<DocClass> list = new ArrayList();
@@ -199,11 +203,15 @@ public class GuiDocumentationOverlayPanel extends GuiOverlayPanel {
    public GuiDocumentationOverlayPanel(class_310 mc, DocEntry entry) {
       super(mc, IKey.lang("mappet.gui.scripts.documentation.title"));
       this.list = new GuiDocEntrySearchList(mc, (l) -> this.pick((DocEntry)l.get(0)));
+      this.list.owner = this;
       this.list.label(IKey.lang("mappet.gui.search"));
       this.documentation = new GuiScrollElement(mc);
+      this.globalMethods = new GuiToggleElement(mc, IKey.str("Методы"), false, (button) -> this.toggleGlobalMethods(button.isToggled()));
+      this.globalMethods.tooltip(IKey.str("Искать методы во всех разделах документации"));
       this.list.flex().relative(this.content).w(240).h(1.0F);
-      this.documentation.flex().relative(this.content).x(240).w(1.0F, -240).h(1.0F).column(4).vertical().stretch().scroll().padding(10);
-      this.content.add(new IGuiElement[]{this.list, this.documentation});
+      this.globalMethods.flex().relative(this.content).x(244).y(0).w(66).h(20);
+      this.documentation.flex().relative(this.content).x(314).w(1.0F, -314).h(1.0F).column(4).vertical().stretch().scroll().padding(10);
+      this.content.add(new IGuiElement[]{this.list, this.globalMethods, this.documentation});
       this.javadocs = new GuiIconElement(mc, Icons.SERVER, (b) -> this.openJavadocs());
       this.javadocs.tooltip(IKey.lang("mappet.gui.scripts.documentation.javadocs")).flex().wh(16, 16);
       this.icons.flex().row(0).reverse().resize().width(32).height(16);
@@ -211,8 +219,59 @@ public class GuiDocumentationOverlayPanel extends GuiOverlayPanel {
       this.setupDocs(entry);
    }
 
+   private void toggleGlobalMethods(boolean enabled) {
+      this.globalMethodSearch = enabled;
+      if (enabled) {
+         this.list.filter(this.list.search.field.getText(), false);
+      } else {
+         this.restoreTree();
+      }
+   }
+
+   private void restoreTree() {
+      DocEntry current = entry == null ? top : entry;
+      if (current == null) {
+         return;
+      }
+
+      this.list.list.clear();
+      if (current.parent != null) {
+         this.list.list.add(new DocDelegate(current.parent));
+      }
+      for (DocEntry child : current.getEntries()) {
+         this.list.list.add(child);
+      }
+      this.list.list.sort();
+      this.list.filter("", true);
+      this.fill(current);
+   }
+
+   private void fillGlobalMethods(String query) {
+      this.list.list.clear();
+      String needle = query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
+      if (needle.isEmpty()) {
+         return;
+      }
+
+      for (DocClass docClass : getDocs().classes) {
+         for (DocMethod method : docClass.methods) {
+            String label = docClass.getName() + "." + method.getName();
+            if (label.toLowerCase(Locale.ROOT).contains(needle)) {
+               this.list.list.add(new GlobalMethodEntry(label, method));
+            }
+         }
+      }
+
+      this.list.list.sort();
+   }
+
    private void pick(DocEntry entryIn) {
       if (entryIn instanceof DocList && "Keycodes".equals(entryIn.getName())) {
+         return;
+      }
+
+      if (this.globalMethodSearch) {
+         this.fill(entryIn.getEntry());
          return;
       }
 
@@ -263,12 +322,48 @@ public class GuiDocumentationOverlayPanel extends GuiOverlayPanel {
    }
 
    public static class GuiDocEntrySearchList extends GuiSearchListElement<DocEntry> {
+      public GuiDocumentationOverlayPanel owner;
+
       public GuiDocEntrySearchList(class_310 mc, Consumer<List<DocEntry>> callback) {
          super(mc, callback);
       }
 
       protected GuiListElement<DocEntry> createList(class_310 minecraft, Consumer<List<DocEntry>> consumer) {
          return new GuiDocEntryList(minecraft, consumer);
+      }
+
+      @Override
+      public void filter(String filter, boolean setText) {
+         if (this.owner != null && this.owner.globalMethodSearch) {
+            this.owner.fillGlobalMethods(filter);
+         }
+
+         super.filter(filter, setText);
+      }
+   }
+
+   private static class GlobalMethodEntry extends DocEntry {
+      private final DocMethod method;
+
+      private GlobalMethodEntry(String name, DocMethod method) {
+         this.name = name;
+         this.method = method;
+         this.source = method.source;
+      }
+
+      @Override
+      public String getName() {
+         return this.name;
+      }
+
+      @Override
+      public DocEntry getEntry() {
+         return this.method;
+      }
+
+      @Override
+      public void fillIn(class_310 mc, GuiScrollElement target) {
+         this.method.fillIn(mc, target);
       }
    }
 

@@ -1,8 +1,10 @@
 package mchorse.mappet.network.server.scripts;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import mchorse.mappet.Mappet;
 import mchorse.mappet.api.scripts.Script;
 import mchorse.mappet.api.scripts.ScriptManager;
@@ -31,6 +33,7 @@ public class ServerHandlerRequestScriptSearch extends ServerMessageHandler<Packe
         if (!query.isEmpty())
         {
             String needle = query.toLowerCase(Locale.ROOT);
+            Set<String> seen = new HashSet<>();
 
             ScriptManager manager = message.clientScript ? Mappet.clientScripts : Mappet.scripts;
             if (manager == null) {
@@ -43,6 +46,11 @@ public class ServerHandlerRequestScriptSearch extends ServerMessageHandler<Packe
                     break;
                 }
 
+                if (!seen.add(id))
+                {
+                    continue;
+                }
+
                 Script script = manager.load(id);
                 if (script == null || script.code == null)
                 {
@@ -53,18 +61,14 @@ public class ServerHandlerRequestScriptSearch extends ServerMessageHandler<Packe
                 for (int line = 0; line < lines.length && results.size() < MAX_RESULTS; line++)
                 {
                     String lowerLine = lines[line].toLowerCase(Locale.ROOT);
-                    int index = 0;
-                    while (results.size() < MAX_RESULTS)
+                    int index = lowerLine.indexOf(needle);
+                    if (index < 0)
                     {
-                        index = lowerLine.indexOf(needle, index);
-                        if (index < 0)
-                        {
-                            break;
-                        }
-
-                        results.add(new ScriptSearchResult(id, line + 1, index + 1, query.length(), lines[line].trim()));
-                        index += Math.max(needle.length(), 1);
+                        continue;
                     }
+
+                    /* One result per line: the same line is displayed as one row. */
+                    results.add(new ScriptSearchResult(id, line + 1, index + 1, query.length(), lines[line].trim()));
                 }
             }
         }

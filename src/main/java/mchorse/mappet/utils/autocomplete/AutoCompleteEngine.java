@@ -33,7 +33,7 @@ public class AutoCompleteEngine {
    private static final String[] KEY_BINDING_ACTIONS;
    private static final String[] KEY_BINDING_METHODS = new String[]{"activateKeyBinding", "getKeyBinding", "resetKeyBinding", "setKeyBinding"};
    private static volatile List<String> shaderIds = Collections.emptyList();
-   private static final String[] SHADER_ID_METHODS = new String[]{"setShader", "applyShader", "applyUIShader", "applyHUDShader"};
+   private static final String[] SHADER_ID_METHODS = new String[]{"setShader", "applyShader"};
 
    public static String resolveChainType(String chain, String fullText) {
       if (chain != null && !chain.isEmpty()) {
@@ -391,20 +391,12 @@ public class AutoCompleteEngine {
          addApiSuggestion(suggestions, lowerPrefix, "closeMappetUI", "", "fn");
          addApiSuggestion(suggestions, lowerPrefix, "setHUDWorldLighting", "String id, boolean enabled", "fn");
          addApiSuggestion(suggestions, lowerPrefix, "setHUDWorldLighting", "String id, boolean enabled, float intensity (0.0..4.0)", "fn");
-         addApiSuggestion(suggestions, lowerPrefix, "applyShader", "String id, boolean ui, boolean hud", "fn");
+         addApiSuggestion(suggestions, lowerPrefix, "applyShader", "String id", "fn");
          addApiSuggestion(suggestions, lowerPrefix, "applyShader", "String id, Map params", "fn");
-         addApiSuggestion(suggestions, lowerPrefix, "applyShader", "String id, boolean ui, boolean hud, Map params", "fn");
-         addApiSuggestion(suggestions, lowerPrefix, "removeShader", "boolean ui, boolean hud", "fn");
-         addApiSuggestion(suggestions, lowerPrefix, "removeShader", "String id", "fn");
-         addApiSuggestion(suggestions, lowerPrefix, "removeShader", "String id, boolean ui, boolean hud", "fn");
-         addApiSuggestion(suggestions, lowerPrefix, "applyUIShader", "String id", "fn");
-         addApiSuggestion(suggestions, lowerPrefix, "applyUIShader", "String id, Map params", "fn");
-         addApiSuggestion(suggestions, lowerPrefix, "removeUIShader", "", "fn");
-         addApiSuggestion(suggestions, lowerPrefix, "removeUIShader", "String id", "fn");
-         addApiSuggestion(suggestions, lowerPrefix, "applyHUDShader", "String id", "fn");
-         addApiSuggestion(suggestions, lowerPrefix, "applyHUDShader", "String id, Map params", "fn");
-         addApiSuggestion(suggestions, lowerPrefix, "removeHUDShader", "", "fn");
-         addApiSuggestion(suggestions, lowerPrefix, "removeHUDShader", "String id", "fn");
+         addApiSuggestion(suggestions, lowerPrefix, "applyShader", "String id, String target (world/ui/hud/all)", "fn");
+         addApiSuggestion(suggestions, lowerPrefix, "applyShader", "String id, String target, Map config", "fn");
+         addApiSuggestion(suggestions, lowerPrefix, "removeShader", "", "fn");
+         addApiSuggestion(suggestions, lowerPrefix, "removeShader", "String target (world/ui/hud/all)", "fn");
       }
 
       if (className.contains("IScriptWorld")) {

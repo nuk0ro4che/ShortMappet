@@ -519,11 +519,28 @@
         },
         {
           "name": "applyShader",
-          "signature": "boolean applyShader(String id, boolean ui, boolean hud)",
-          "doc": "Применяет сохранённый шейдер к миру игрока и, при необходимости, к интерфейсу Mappet и HUD. ID — имя файла из вкладки «Шейдеры» без расширения. <code>ui</code> включает интерфейс Mappet, <code>hud</code> — весь HUD. Новый шейдер заменяет предыдущий в каждом выбранном слое. Если оба флага не нужны, можно вызвать коротко: <code>applyShader(\"wave\")</code>. Вызов не меняет файл и не включает шейдер другим игрокам. При включённом Iris/Oculus экранный слой накладывается поверх готового цвета shader pack перед отрисовкой руки; внутренние буферы shader pack не изменяются.\n\n <pre>{@code\nfunction main(c)\n{\n    var s = c.getSubject();\n\n    // Мир, интерфейс Mappet и HUD\n    s.applyShader(\"wave\", true, true);\n}\n}</pre>",
+          "signature": "boolean applyShader(String id)",
+          "doc": "Применяет сохранённый шейдер к миру игрока. ID — имя файла из вкладки «Шейдеры» без расширения. Новый шейдер заменяет предыдущий в выбранном слое. Вызов не меняет файл и не включает шейдер другим игрокам.\n\n <pre>{@code\nfunction main(c)\n{\n    c.getSubject().applyShader(\"wave\");\n}\n}</pre>",
           "returns": {
             "type": "boolean",
-            "doc": "<code>true</code>, если файл с таким ID найден и отправлен игроку; иначе <code>false</code>."
+            "doc": "<code>true</code>, если файл найден и отправлен игроку; иначе <code>false</code>."
+          },
+          "arguments": [
+            {
+              "name": "id",
+              "type": "java.lang.String",
+              "doc": "ID shader-файла из вкладки «Шейдеры»."
+            }
+          ],
+          "annotations": []
+        },
+        {
+          "name": "applyShader",
+          "signature": "boolean applyShader(String id, String target)",
+          "doc": "Применяет сохранённый шейдер к указанному слою: <code>world</code> (мир), <code>ui</code> (интерфейс Mappet), <code>hud</code> (весь HUD) или <code>all</code> (все три слоя). Регистр не важен; пустая строка равносильна <code>world</code>. Слой <code>ui</code> действует на интерфейсы, открытые через <code>openUI</code>, а не на ванильные меню. При включённом Iris/Oculus экранный слой накладывается поверх готового цвета shader pack перед отрисовкой руки; внутренние буферы shader pack не изменяются.\n\n <pre>{@code\nfunction main(c)\n{\n    var s = c.getSubject();\n    s.applyShader(\"wave\", \"world\");\n    s.applyShader(\"hud_glow\", \"hud\");\n    s.applyShader(\"menu_fx\", \"ui\");\n    s.applyShader(\"wave\", \"all\");\n}\n}</pre>",
+          "returns": {
+            "type": "boolean",
+            "doc": "<code>true</code>, если файл найден, слой корректен и шейдер отправлен игроку; иначе <code>false</code>."
           },
           "arguments": [
             {
@@ -532,60 +549,66 @@
               "doc": "ID shader-файла из вкладки «Шейдеры»."
             },
             {
-              "name": "ui",
-              "type": "boolean",
-              "doc": "<code>true</code> — применить ещё и к открытому интерфейсу Mappet."
+              "name": "target",
+              "type": "java.lang.String",
+              "doc": "Слой: <code>world</code>, <code>ui</code>, <code>hud</code> или <code>all</code>."
+            }
+          ],
+          "annotations": []
+        },
+        {
+          "name": "applyShader",
+          "signature": "boolean applyShader(String id, String target, Map params)",
+          "doc": "Применяет шейдер с конфигом, который объявлен прямо в коде шейдера как uniform’ы. Ключи словаря загружаются в GLSL как одноимённые uniform’ы нужного типа: <code>int</code>, <code>float</code>, <code>bool</code>, <code>vec2/3/4</code> и т.д. Например, в шейдере можно написать <code>uniform int mode; uniform bool invert; uniform float brightness;</code>, а в скрипте передать <code>{mode: 2, invert: true, brightness: 1.5}</code>. Uniform <code>brightness</code> (или <code>uBrightness</code>) встроен и по умолчанию равен 1.0, поэтому его не обязательно объявлять в конфиге файла.\n\n Зарезервированные ключи — <code>enabled</code>, <code>global</code>, <code>depthBuffer</code>, <code>world</code>, <code>hideInFirstPerson</code>, <code>renderOnHand</code>, <code>renderStage</code>, <code>blendMode</code>, <code>passes</code>, <code>scale</code>, <code>duration</code>, <code>shadowMap</code>, <code>shadowResolution</code>, <code>shadowDistance</code> — временно переопределяют настройки файла. Можно использовать префикс <code>$</code> для принудительной настройки и <code>uniform:</code> для uniform’а с таким же именем. Файл на диске не изменяется.\n\n <pre>{@code\nfunction main(c)\n{\n    // В GLSL: uniform int mode; uniform bool invert; uniform float brightness;\n    c.getSubject().applyShader(\"wave\", \"hud\", {mode: 2, invert: true, brightness: 1.5});\n}\n}</pre>",
+          "returns": {
+            "type": "boolean",
+            "doc": "<code>true</code>, если файл найден, слой корректен и шейдер отправлен игроку; иначе <code>false</code>."
+          },
+          "arguments": [
+            {
+              "name": "id",
+              "type": "java.lang.String",
+              "doc": "ID shader-файла из вкладки «Шейдеры»."
             },
             {
-              "name": "hud",
-              "type": "boolean",
-              "doc": "<code>true</code> — применить ещё и ко всему HUD."
+              "name": "target",
+              "type": "java.lang.String",
+              "doc": "Слой: <code>world</code>, <code>ui</code>, <code>hud</code> или <code>all</code>."
+            },
+            {
+              "name": "params",
+              "type": "java.util.Map",
+              "doc": "Параметры: GLSL uniform’ы и/или временные переопределения настроек."
+            }
+          ],
+          "annotations": []
+        },
+        {
+          "name": "applyShader",
+          "signature": "boolean applyShader(String id, Map params)",
+          "doc": "Короткий вызов для мира игрока с словарём параметров: аналог <code>applyShader(id, \"world\", params)</code>.",
+          "returns": {
+            "type": "boolean",
+            "doc": "<code>true</code>, если файл найден и шейдер отправлен игроку; иначе <code>false</code>."
+          },
+          "arguments": [
+            {
+              "name": "id",
+              "type": "java.lang.String",
+              "doc": "ID shader-файла из вкладки «Шейдеры»."
+            },
+            {
+              "name": "params",
+              "type": "java.util.Map",
+              "doc": "Параметры шейдера."
             }
           ],
           "annotations": []
         },
         {
           "name": "removeShader",
-          "signature": "void removeShader(boolean ui, boolean hud)",
-          "doc": "Снимает шейдер с мира игрока и, при флагах <code>true</code>, ещё с интерфейса Mappet и HUD. Короткий вызов <code>removeShader()</code> снимает только экранный слой.",
-          "returns": {
-            "type": "void"
-          },
-          "arguments": [
-            {
-              "name": "ui",
-              "type": "boolean",
-              "doc": "<code>true</code> — снять также с интерфейса Mappet."
-            },
-            {
-              "name": "hud",
-              "type": "boolean",
-              "doc": "<code>true</code> — снять также с HUD."
-            }
-          ],
-          "annotations": []
-        },
-        {
-          "name": "applyUIShader",
-          "signature": "boolean applyUIShader(String id)",
-          "doc": "Применяет сохранённый шейдер к открытому интерфейсу Mappet у этого игрока. Мир за окном интерфейса не меняется. Метод действует на интерфейсы, открытые через <code>openUI</code>; обычные меню Minecraft он не затрагивает. Этот проход работает вместе с Iris/Oculus, потому что обрабатывает отдельный прозрачный слой интерфейса. В одном режиме одновременно работает один шейдер.",
-          "returns": {
-            "type": "boolean",
-            "doc": "<code>true</code>, если файл с таким ID найден и отправлен игроку; иначе <code>false</code>."
-          },
-          "arguments": [
-            {
-              "name": "id",
-              "type": "java.lang.String",
-              "doc": "ID shader-файла из вкладки «Шейдеры»."
-            }
-          ],
-          "annotations": []
-        },
-        {
-          "name": "removeUIShader",
-          "signature": "void removeUIShader()",
-          "doc": "Снимает шейдер с интерфейса Mappet у этого игрока.",
+          "signature": "void removeShader()",
+          "doc": "Снимает шейдер с мира игрока. Аналог <code>removeShader(\"world\")</code>.",
           "returns": {
             "type": "void"
           },
@@ -593,30 +616,19 @@
           "annotations": []
         },
         {
-          "name": "applyHUDShader",
-          "signature": "boolean applyHUDShader(String id)",
-          "doc": "Применяет сохранённый шейдер ко всему HUD у этого игрока: ванильным индикаторам и HUD Mappet. Мир и открытый интерфейс Mappet не меняются. Этот проход работает вместе с Iris/Oculus, потому что обрабатывает отдельный прозрачный слой HUD после shader pack. В одном режиме одновременно работает один шейдер.\n\n <pre>{@code\nfunction main(c)\n{\n    var s = c.getSubject();\n\n    s.applyHUDShader(\"hud_glow\");\n}\n}</pre>",
-          "returns": {
-            "type": "boolean",
-            "doc": "<code>true</code>, если файл с таким ID найден и отправлен игроку; иначе <code>false</code>."
-          },
-          "arguments": [
-            {
-              "name": "id",
-              "type": "java.lang.String",
-              "doc": "ID shader-файла из вкладки «Шейдеры»."
-            }
-          ],
-          "annotations": []
-        },
-        {
-          "name": "removeHUDShader",
-          "signature": "void removeHUDShader()",
-          "doc": "Снимает шейдер с HUD у этого игрока.\n\n <pre>{@code\nfunction main(c)\n{\n    var s = c.getSubject();\n\n    s.removeShader();\n    s.removeUIShader();\n    s.removeHUDShader();\n}\n}</pre>",
+          "name": "removeShader",
+          "signature": "void removeShader(String target)",
+          "doc": "Снимает шейдер с указанного слоя: <code>world</code>, <code>ui</code>, <code>hud</code> или <code>all</code>.\n\n <pre>{@code\nfunction main(c)\n{\n    var s = c.getSubject();\n    s.removeShader(\"hud\");\n    s.removeShader(\"all\");\n}\n}</pre>",
           "returns": {
             "type": "void"
           },
-          "arguments": [],
+          "arguments": [
+            {
+              "name": "target",
+              "type": "java.lang.String",
+              "doc": "Слой: <code>world</code>, <code>ui</code>, <code>hud</code> или <code>all</code>."
+            }
+          ],
           "annotations": []
         },
         {

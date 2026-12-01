@@ -10,6 +10,11 @@ import mchorse.mclib.utils.NBTUtils;
 
 
 public class PacketShader implements IMessage {
+   /** Render layers a script can target. Keep in sync with ClientShaderRuntime. */
+   public static final int TARGET_WORLD = 0;
+   public static final int TARGET_UI = 1;
+   public static final int TARGET_HUD = 2;
+
    public boolean remove;
    public int target;
    public String id;

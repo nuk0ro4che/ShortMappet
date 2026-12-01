@@ -99,15 +99,25 @@ public abstract class GuiMappetDashboardPanel<T extends AbstractData> extends Gu
       this.names.flex().relative(this.sidebar).xy(10, 25).w(1.0F, -20).h(1.0F, -35);
       this.names.list.context(() -> {
          GuiSimpleContextMenu menu = new GuiSimpleContextMenu(mc);
-                     if (this.getType() == ContentType.SCRIPTS || this.getType() == ContentType.CLIENT_SCRIPTS) {
-
+         if (this.getType() == ContentType.SCRIPTS || this.getType() == ContentType.CLIENT_SCRIPTS) {
             menu.action(Icons.ADD, IKey.lang("mappet.gui.panels.context.add_script"), () -> this.addNewData(this.add));
             if (this.data != null && this.namesList.isContextFile()) {
                menu.action(Icons.REMOVE, IKey.lang("mappet.gui.panels.context.remove_script"), () -> this.removeData(this.remove));
             }
             menu.action(Icons.ADD, IKey.lang("mappet.gui.panels.context.add_folder"), this::addFolder);
-            if (!this.namesList.getPath().isEmpty()) {
-               menu.action(Icons.REMOVE, IKey.lang("mappet.gui.panels.context.remove_folder"), this::removeFolder);
+         }
+
+         /* Удалять папку можно только по ПКМ по папке, но не по скрипту. */
+         if (!this.namesList.isContextFile()) {
+            String folder = this.namesList.getContextPath();
+
+            if (folder.isEmpty()) {
+               folder = this.namesList.getPath();
+            }
+
+            final String targetFolder = folder;
+            if (!targetFolder.isEmpty()) {
+               menu.action(Icons.REMOVE, IKey.lang("mappet.gui.panels.context.remove_folder"), () -> this.removeFolder(targetFolder));
             }
          }
 
@@ -290,6 +300,18 @@ public abstract class GuiMappetDashboardPanel<T extends AbstractData> extends Gu
          Dispatcher.sendToServer((new PacketContentFolder(this.getType(), "", path.substring(0, path.length() - 1))).delete());
       }
 
+   }
+
+   protected void removeFolder(String folder) {
+      if (folder == null || folder.isEmpty()) {
+         return;
+      }
+
+      GuiModal.addFullModal(this.sidebar, () -> new GuiConfirmModal(this.mc, IKey.lang("mappet.gui.panels.modals.remove_folder"), (isDelete) -> {
+         if (Boolean.TRUE.equals(isDelete)) {
+            Dispatcher.sendToServer((new PacketContentFolder(this.getType(), "", folder)).delete());
+         }
+      }));
    }
 
    protected void fillDefaultData(T data) {

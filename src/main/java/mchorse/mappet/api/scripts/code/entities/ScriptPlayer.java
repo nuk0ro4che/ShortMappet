@@ -19,6 +19,7 @@ import mchorse.mappet.Mappet;
 import mchorse.mappet.api.huds.HUDMorph;
 import mchorse.mappet.api.huds.HUDScene;
 import mchorse.mappet.api.shaders.ShaderFile;
+import mchorse.mappet.api.shaders.ShaderParameters;
 import mchorse.mappet.api.scripts.code.client.ClientClipboardCache;
 import mchorse.mappet.client.ClientMovementLockState;
 import mchorse.mappet.client.ClientSprintHungerState;
@@ -315,122 +316,72 @@ public class ScriptPlayer extends ScriptEntity<class_1657> implements IScriptPla
 
    
    public boolean applyShader(String id) {
-      return this.applyShader(id, false, false);
+      return this.applyShaderLayers(id, "world", null);
    }
 
-   
-
-
-
-   public boolean applyShader(String id, boolean ui, boolean hud) {
-      return this.applyShader(id, ui, hud, null);
+   public boolean applyShader(String id, String target) {
+      return this.applyShaderLayers(id, target, null);
    }
 
-   /**
-    * Applies a shader with runtime parameters. Keys are uploaded as GLSL
-    * uniforms, while reserved keys such as {@code renderOnHand},
-    * {@code blendMode} or {@code passes} override the shader configuration for
-    * this application only.
-    */
+   public boolean applyShader(String id, String target, Map<String, Object> parameters) {
+      return this.applyShaderLayers(id, target, parameters);
+   }
+
    public boolean applyShader(String id, Map<String, Object> parameters) {
-      return this.applyShader(id, false, false, parameters);
+      return this.applyShaderLayers(id, "world", parameters);
    }
 
-   public boolean applyShader(String id, boolean ui, boolean hud, Map<String, Object> parameters) {
+   private boolean applyShaderLayers(String id, String target, Map<String, Object> parameters) {
       if (this.getShader(id) == null) {
          return false;
       }
 
-      String key = id.trim();
+      int[] targets = this.shaderTargets(target);
 
-      Dispatcher.sendTo(PacketShader.apply(0, key, parameters), this.getMinecraftPlayer());
-      if (ui) {
-         Dispatcher.sendTo(PacketShader.apply(1, key, parameters), this.getMinecraftPlayer());
-      }
-      if (hud) {
-         Dispatcher.sendTo(PacketShader.apply(2, key, parameters), this.getMinecraftPlayer());
-      }
-      return true;
-   }
-
-   
-   public void removeShader() {
-      this.removeShader(false, false);
-   }
-
-   
-   public void removeShader(String id) {
-      this.removeShader(id, false, false);
-   }
-
-   
-   public void removeShader(boolean ui, boolean hud) {
-      this.removeShader("", ui, hud);
-   }
-
-   
-   public void removeShader(String id, boolean ui, boolean hud) {
-      String key = id == null ? "" : id.trim();
-
-      Dispatcher.sendTo(PacketShader.remove(0, key), this.getMinecraftPlayer());
-      if (ui) {
-         Dispatcher.sendTo(PacketShader.remove(1, key), this.getMinecraftPlayer());
-      }
-      if (hud) {
-         Dispatcher.sendTo(PacketShader.remove(2, key), this.getMinecraftPlayer());
-      }
-   }
-
-   
-   public boolean applyUIShader(String id) {
-      return this.applyShaderToTarget(id, 1);
-   }
-
-   public boolean applyUIShader(String id, Map<String, Object> parameters) {
-      return this.applyShaderToTarget(id, 1, parameters);
-   }
-
-   
-   public void removeUIShader() {
-      Dispatcher.sendTo(PacketShader.remove(1), this.getMinecraftPlayer());
-   }
-
-   
-   public void removeUIShader(String id) {
-      Dispatcher.sendTo(PacketShader.remove(1, id == null ? "" : id.trim()), this.getMinecraftPlayer());
-   }
-
-   
-   public boolean applyHUDShader(String id) {
-      return this.applyShaderToTarget(id, 2);
-   }
-
-   public boolean applyHUDShader(String id, Map<String, Object> parameters) {
-      return this.applyShaderToTarget(id, 2, parameters);
-   }
-
-   
-   public void removeHUDShader() {
-      Dispatcher.sendTo(PacketShader.remove(2), this.getMinecraftPlayer());
-   }
-
-   
-   public void removeHUDShader(String id) {
-      Dispatcher.sendTo(PacketShader.remove(2, id == null ? "" : id.trim()), this.getMinecraftPlayer());
-   }
-
-   private boolean applyShaderToTarget(String id, int target) {
-      return this.applyShaderToTarget(id, target, null);
-   }
-
-   private boolean applyShaderToTarget(String id, int target, Map<String, Object> parameters) {
-      ShaderFile shader = this.getShader(id);
-      if (shader == null) {
+      if (targets.length == 0) {
          return false;
       }
 
-      Dispatcher.sendTo(PacketShader.apply(target, id.trim(), parameters), this.getMinecraftPlayer());
+      String key = id.trim();
+      Map<String, Object> values = ShaderParameters.normalize(parameters);
+
+      for (int layer : targets) {
+         Dispatcher.sendTo(PacketShader.apply(layer, key, values), this.getMinecraftPlayer());
+      }
+
       return true;
+   }
+
+   public void removeShader() {
+      this.removeShader("world");
+   }
+
+   public void removeShader(String target) {
+      for (int layer : this.shaderTargets(target)) {
+         Dispatcher.sendTo(PacketShader.remove(layer), this.getMinecraftPlayer());
+      }
+   }
+
+   private int[] shaderTargets(String target) {
+      String name = target == null ? "" : target.trim().toLowerCase(Locale.ROOT);
+
+      if (name.isEmpty() || "world".equals(name) || "screen".equals(name)) {
+         return new int[]{PacketShader.TARGET_WORLD};
+      }
+
+      if ("ui".equals(name) || "interface".equals(name)) {
+         return new int[]{PacketShader.TARGET_UI};
+      }
+
+      if ("hud".equals(name)) {
+         return new int[]{PacketShader.TARGET_HUD};
+      }
+
+      if ("all".equals(name)) {
+         return new int[]{PacketShader.TARGET_WORLD, PacketShader.TARGET_UI, PacketShader.TARGET_HUD};
+      }
+
+      return new int[0];
    }
 
    private ShaderFile getShader(String id) {

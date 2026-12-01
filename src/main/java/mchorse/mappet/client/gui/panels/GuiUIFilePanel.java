@@ -49,7 +49,6 @@ import mchorse.mappet.client.gui.ui.GuiUIEditorCanvas;
 import mchorse.mappet.client.gui.ui.GuiUIEditorIconGrid;
 import mchorse.mappet.client.gui.ui.GuiUIMorphTooltipPreview;
 import mchorse.mappet.client.gui.ui.GuiUIComponentHierarchyList;
-import mchorse.mappet.client.gui.ui.GuiUIComponentPaletteButton;
 import mchorse.mclib.client.gui.framework.elements.GuiElement;
 import mchorse.mclib.client.gui.framework.elements.GuiScrollElement;
 import mchorse.mclib.client.gui.framework.elements.IGuiElement;
@@ -90,11 +89,22 @@ public class GuiUIFilePanel extends GuiMappetDashboardPanel<UIFile> {
       GRAPHICS
    }
 
-   private final GuiElement palette;
-   private final GuiScrollElement paletteScroll;
+   private static final String[] COMPONENT_TYPES = {
+      "layout", "label", "text", "textbox", "textarea", "button", "icon", "toggle",
+      "trackpad", "color", "strings", "graphics", "clickarea", "item", "morph"
+   };
+   private static final String[] COMPONENT_TITLES = {
+      "Макет", "Надпись", "Текст", "Текстовое поле", "Текстовая область", "Кнопка", "Иконка", "Переключатель",
+      "Трекпад", "Выбор цветов", "Список строк", "Графика", "Область клика", "Предмет", "Морф"
+   };
+
    private final GuiElement hierarchyPanel;
    private final GuiUIEditorCanvas preview;
    private final GuiElement properties;
+   private final GuiIconElement propertiesToggleIcon;
+   private final GuiIconElement hierarchyToggleIcon;
+   private boolean propertiesVisible;
+   private boolean hierarchyVisible;
    private final GuiElement propertyTabs;
    private final GuiButtonElement tabFile;
    private final GuiButtonElement tabGeneral;
@@ -297,11 +307,13 @@ public class GuiUIFilePanel extends GuiMappetDashboardPanel<UIFile> {
    public GuiUIFilePanel(class_310 mc, GuiMappetDashboard dashboard) {
       super(mc, dashboard);
       this.namesList.setFileIcon(Icons.DISABLED);
-      this.palette = new GuiElement(mc);
-      this.paletteScroll = new GuiScrollElement(mc);
       this.hierarchyPanel = new GuiElement(mc);
-      this.preview = new GuiUIEditorCanvas(mc, this::pickCanvasComponent, this::canvasChanged, (component) -> this.createComponentContext());
+      this.preview = new GuiUIEditorCanvas(mc, this::pickCanvasComponent, this::canvasChanged, this::createComponentContext);
       this.properties = new GuiElement(mc);
+      this.propertiesToggleIcon = new GuiIconElement(mc, Icons.EDIT, (button) -> this.setPropertiesVisible(!this.propertiesVisible));
+      this.propertiesToggleIcon.tooltip(IKey.str("Свойства выбранного компонента"));
+      this.hierarchyToggleIcon = new GuiIconElement(mc, Icons.MAZE, (button) -> this.setHierarchyVisible(!this.hierarchyVisible));
+      this.hierarchyToggleIcon.tooltip(IKey.str("Иерархия компонентов"));
       this.propertyTabs = new GuiElement(mc);
       this.tabFile = this.inspectorTab(InspectorTab.FILE, "Файл");
       this.tabGeneral = this.inspectorTab(InspectorTab.GENERAL, "Общее");
@@ -313,7 +325,7 @@ public class GuiUIFilePanel extends GuiMappetDashboardPanel<UIFile> {
       this.propertyTabs.add(new IGuiElement[]{this.tabFile, this.tabGeneral, this.tabContent, this.tabAnimation});
       this.propertyScroll = new GuiScrollElement(mc);
       this.hierarchy = new GuiUIComponentHierarchyList(mc, (list) -> this.pickComponent((String)list.get(0)), (key) -> this.componentIcon((UIComponent)this.hierarchyEntries.get(key)), (key) -> this.componentColor((UIComponent)this.hierarchyEntries.get(key)));
-      this.hierarchy.context(() -> this.createComponentContext());
+      this.hierarchy.context(() -> this.createComponentContext(null));
       this.script = new GuiTextElement(mc, 1000, (value) -> {
          if (this.data != null && !this.fillingProperties) {
             this.data.script = value;
@@ -631,31 +643,16 @@ public class GuiUIFilePanel extends GuiMappetDashboardPanel<UIFile> {
       
 
 
-      this.palette.flex().relative(this.editor).xy(8, 30).w(150).h(1.0F, -176);
-      this.paletteScroll.flex().relative(this.palette).xy(0, 0).w(1.0F).h(1.0F).column(3).stretch().vertical().scroll().padding(2);
-      
-
-
-      this.preview.flex().relative(this.editor).xy(168, 30).w(1.0F, -396).h(1.0F, -38);
-      this.properties.flex().relative(this.editor).x(1.0F, -8).y(30).w(220).h(1.0F, -38).anchorX(1.0F);
+      this.preview.flex().relative(this.editor).xy(0, 30).w(1.0F).h(1.0F, -38);
+      this.properties.flex().relative(this.editor).x(1.0F, -8).y(30).w(260).h(1.0F, -38).anchorX(1.0F);
+      this.properties.setVisible(false);
+      this.hierarchyPanel.setVisible(false);
       this.propertyTabs.flex().relative(this.properties).xy(0, 0).w(1.0F, -8).h(20).row(1);
       this.propertyScroll.flex().relative(this.properties).xy(0, 23).w(1.0F, -8).h(1.0F, -23).column(1).stretch().vertical().scroll().padding(8);
       this.hierarchy.flex().relative(this.hierarchyPanel).xy(0, 18).w(1.0F).h(1.0F, -18);
       this.hierarchyCaption = Elements.label(IKey.str("Иерархия (0)"));
       this.hierarchyCaption.flex().relative(this.hierarchyPanel).xy(0, 0).w(1.0F).h(16);
 
-      this.paletteScroll.add(new IGuiElement[]{
-         this.paletteCategory("Разметка"), this.componentButton("layout", "Макет"),
-         this.paletteCategory("Текст и ввод"), this.componentButton("label", "Надпись"),
-         this.componentButton("text", "Текст"), this.componentButton("textbox", "Текстовое поле"),
-         this.componentButton("textarea", "Текстовая область"),
-         this.paletteCategory("Управление"), this.componentButton("button", "Кнопка"),
-                  this.componentButton("icon", "Иконка"), this.componentButton("toggle", "Переключатель"), this.componentButton("trackpad", "Трекпад"), this.componentButton("color", "Выбор цветов"), this.componentButton("strings", "Список строк"),
-         this.paletteCategory("Продвинутые"), this.componentButton("graphics", "Графика"),
-         this.componentButton("clickarea", "Область клика"), this.componentButton("item", "Предмет"),
-         this.componentButton("morph", "Морф")
-      });
-      this.palette.add(this.paletteScroll);
       this.hierarchyPanel.add(new IGuiElement[]{this.hierarchyCaption, this.hierarchy});
       GuiLabel idCaption = Elements.label(IKey.lang("mappet.gui.ui_editor.id"));
       GuiLabel labelCaption = Elements.label(IKey.lang("mappet.gui.ui_editor.label"));
@@ -711,8 +708,8 @@ public class GuiUIFilePanel extends GuiMappetDashboardPanel<UIFile> {
       Collections.addAll(this.fileProperties, Elements.label(IKey.lang("mappet.gui.ui_editor.script")), this.script, Elements.label(IKey.lang("mappet.gui.ui_editor.function")), this.function, this.background, this.closable, this.paused);
       this.rebuildInspectorElements();
       this.properties.add(new IGuiElement[]{this.propertyTabs, this.propertyScroll});
-      this.iconBar.add(this.previewInGame);
-      this.editor.add(new IGuiElement[]{this.palette, this.hierarchyPanel, this.preview, this.properties});
+      this.iconBar.add(new IGuiElement[]{this.previewInGame, this.propertiesToggleIcon, this.hierarchyToggleIcon});
+      this.editor.add(new IGuiElement[]{this.hierarchyPanel, this.preview, this.properties});
       this.fill(null);
    }
 
@@ -752,15 +749,31 @@ public class GuiUIFilePanel extends GuiMappetDashboardPanel<UIFile> {
       }
    }
 
-   private GuiSimpleContextMenu createComponentContext() {
+   private GuiSimpleContextMenu createComponentContext(UIComponent clicked) {
       GuiSimpleContextMenu menu = new GuiSimpleContextMenu(this.mc);
-      if (this.selected != null) {
+      UIComponent target = clicked == null ? this.selected : clicked;
+
+      if (target != null) {
+         this.selected = target;
+         menu.action(Icons.EDIT, IKey.str("Свойства"), () -> this.setPropertiesVisible(true));
          menu.action(Icons.MOVE_UP, IKey.lang("mappet.gui.ui_editor.move_up"), () -> this.moveSelected(-1));
          menu.action(Icons.MOVE_DOWN, IKey.lang("mappet.gui.ui_editor.move_down"), () -> this.moveSelected(1));
          menu.action(Icons.MOVE_RIGHT, IKey.lang("mappet.gui.ui_editor.indent"), this::indentSelected);
          menu.action(Icons.MOVE_LEFT, IKey.lang("mappet.gui.ui_editor.outdent"), this::outdentSelected);
          menu.action(Icons.REMOVE, IKey.lang("mappet.gui.ui_editor.remove"), this::removeSelected);
       }
+
+      menu.action(Icons.MAZE, IKey.str(this.hierarchyVisible ? "Скрыть иерархию" : "Иерархия компонентов"), () -> this.setHierarchyVisible(!this.hierarchyVisible));
+
+      if (this.data != null) {
+         int x = this.preview.getContextUiX();
+         int y = this.preview.getContextUiY();
+         for (int i = 0; i < COMPONENT_TYPES.length; i++) {
+            String type = COMPONENT_TYPES[i];
+            menu.action(this.componentIcon(type), IKey.str("Добавить: " + COMPONENT_TITLES[i]), () -> this.addComponent(type, x, y));
+         }
+      }
+
       return menu;
    }
 
@@ -1404,18 +1417,16 @@ public class GuiUIFilePanel extends GuiMappetDashboardPanel<UIFile> {
       return lines;
    }
 
-   private GuiLabel paletteCategory(String title) {
-      GuiLabel label = Elements.label(IKey.str(title));
-      
-
-      label.flex().h(16);
-      return label;
+   private void setPropertiesVisible(boolean visible) {
+      this.propertiesVisible = visible && this.data != null;
+      this.properties.setVisible(this.propertiesVisible);
+      this.editor.resize();
    }
 
-   private GuiButtonElement componentButton(String type, String title) {
-      GuiButtonElement button = new GuiUIComponentPaletteButton(this.mc, IKey.str(title), this.componentIcon(type), this.componentColor(type), (element) -> this.addComponent(type));
-      button.tooltip(IKey.str("Добавить компонент: " + title));
-      return button;
+   private void setHierarchyVisible(boolean visible) {
+      this.hierarchyVisible = visible && this.data != null;
+      this.hierarchyPanel.setVisible(this.hierarchyVisible);
+      this.editor.resize();
    }
 
    private mchorse.mclib.client.gui.utils.Icon componentIcon(String type) {
@@ -1513,7 +1524,7 @@ public class GuiUIFilePanel extends GuiMappetDashboardPanel<UIFile> {
       return component;
    }
 
-   private void addComponent(String type) {
+   private void addComponent(String type, int x, int y) {
       if (this.data == null) {
          return;
       }
@@ -1526,6 +1537,7 @@ public class GuiUIFilePanel extends GuiMappetDashboardPanel<UIFile> {
       UIParentComponent parent = this.selected instanceof UIParentComponent ? (UIParentComponent)this.selected : this.data.root;
       component.id = this.nextId(type);
       this.applyDocumentedDefaults(component, type);
+      component.x(x).y(y);
       if (component instanceof UILabelBaseComponent) {
          ((UILabelBaseComponent)component).label(titleFor(type));
       }
@@ -1829,6 +1841,8 @@ public class GuiUIFilePanel extends GuiMappetDashboardPanel<UIFile> {
       this.rebuildInspectorElements();
       this.previewInGame.setVisible(hasData);
       this.previewInGame.setEnabled(hasData && this.allowed);
+      this.propertiesToggleIcon.setVisible(hasData);
+      this.hierarchyToggleIcon.setVisible(hasData);
       if (hasData) {
          this.script.setText(this.data.script);
          this.function.setText(this.data.function);
@@ -2217,6 +2231,10 @@ public class GuiUIFilePanel extends GuiMappetDashboardPanel<UIFile> {
    public void fill(UIFile data, boolean allowed) {
       super.fill(data, allowed);
       this.editor.setVisible(data != null);
+      if (data == null) {
+         this.setPropertiesVisible(false);
+         this.setHierarchyVisible(false);
+      }
       this.undoStack.clear();
       this.redoStack.clear();
       UIComponent restored = data == null ? null : this.componentAtPath(data.root, this.selectionPathBeforePreview);
@@ -2231,13 +2249,14 @@ public class GuiUIFilePanel extends GuiMappetDashboardPanel<UIFile> {
       if (this.editor.isVisible()) {
          this.layoutHierarchyPanel();
          this.refreshInspectorScroll();
-         this.palette.area.draw(-2013265920);
-         this.hierarchyPanel.area.draw(-2013265920);
          this.preview.area.draw(-1879048192);
-         this.properties.area.draw(-2013265920);
-         GuiDraw.drawStringWithShadow(this.font, IKey.lang("mappet.gui.ui_editor.preview").get(), this.preview.area.x, this.preview.area.y - 12, 16777215);
-         GuiDraw.drawStringWithShadow(this.font, IKey.lang("mappet.gui.ui_editor.components").get(), this.palette.area.x, this.palette.area.y - 12, 16777215);
-         GuiDraw.drawStringWithShadow(this.font, IKey.lang("mappet.gui.ui_editor.properties").get(), this.properties.area.x, this.properties.area.y - 12, 16777215);
+         if (this.hierarchyVisible) {
+            this.hierarchyPanel.area.draw(-2013265920);
+         }
+         if (this.propertiesVisible) {
+            this.properties.area.draw(-2013265920);
+            GuiDraw.drawStringWithShadow(this.font, IKey.lang("mappet.gui.ui_editor.properties").get(), this.properties.area.x, this.properties.area.y - 12, 16777215);
+         }
       }
       this.morphTooltipPreview.beginFrame();
       super.draw(context);

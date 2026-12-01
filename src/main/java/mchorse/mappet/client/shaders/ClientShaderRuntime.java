@@ -73,7 +73,9 @@ public final class ClientShaderRuntime {
    /**
     * Applies the shader with runtime parameters. The parameters map may contain
     * GLSL uniforms and reserved config overrides (for example
-    * {@code renderOnHand} or {@code $blendMode}).
+    * {@code renderOnHand} or {@code $blendMode}). The built-in
+    * {@code brightness} / {@code uBrightness} uniforms are set from the same
+    * config map (default 1.0).
     */
    public static boolean apply(ShaderFile shader, int target, Map<String, Object> parameters) {
       if (shader == null) {
@@ -533,6 +535,9 @@ public final class ClientShaderRuntime {
          float time = (float) (System.currentTimeMillis() / 1000.0D);
          setUniform1f("time", time);
          setUniform1f("uTime", time);
+         float brightness = ShaderParameters.getBrightness(channel.effective == null ? null : channel.effective.parameters);
+         setUniform1f("brightness", brightness);
+         setUniform1f("uBrightness", brightness);
          applyParameters(channel);
 
          ensureFullscreenQuad();

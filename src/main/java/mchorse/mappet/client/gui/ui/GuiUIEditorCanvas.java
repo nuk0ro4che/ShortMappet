@@ -97,6 +97,8 @@ public class GuiUIEditorCanvas extends GuiCanvas {
    private int sandboxPanY;
    private boolean isDragging = false;
    private int gridSize = 10;
+   private int contextUiX = 10;
+   private int contextUiY = 10;
 
    private static class StringListArea {
       private final GuiStringListElement element;
@@ -181,7 +183,15 @@ public class GuiUIEditorCanvas extends GuiCanvas {
       this.selection = selection;
       this.changed = changed;
       this.componentContext = componentContext;
-      this.context(() -> this.componentContext == null || this.selected == null ? null : this.componentContext.apply(this.selected));
+      this.context(() -> this.componentContext == null ? null : this.componentContext.apply(this.selected));
+   }
+
+   public int getContextUiX() {
+      return this.contextUiX;
+   }
+
+   public int getContextUiY() {
+      return this.contextUiY;
    }
 
    public void set(UIFile data, UIComponent selected) {
@@ -224,7 +234,7 @@ public class GuiUIEditorCanvas extends GuiCanvas {
 
    public String getViewStatus() {
       String toolName = this.tool == Tool.SELECT ? "выбор" : this.tool == Tool.MOVE ? "перемещение" : this.tool == Tool.RESIZE ? "размер" : "точка поворота";
-      return Math.round(this.sandboxZoom * 100.0D) + "%  |  Инструмент: " + toolName + "  |  ПКМ: панорама  |  Колесо: масштаб";
+      return Math.round(this.sandboxZoom * 100.0D) + "%  |  Инструмент: " + toolName + "  |  ПКМ: меню  |  СКМ: панорама  |  Колесо: масштаб";
    }
 
    public boolean keyTyped(GuiContext context) {
@@ -293,18 +303,18 @@ public class GuiUIEditorCanvas extends GuiCanvas {
          UIComponent component = this.getTopComponent(context);
          if (component != null) {
             this.selected = component;
-            this.draggingComponent = false;
-            this.panningSandbox = false;
             this.selection.accept(component);
-            
-
-            return super.mouseClicked(context);
          }
+
+         Area sandbox = this.getSandboxArea();
+         this.contextUiX = Math.max(0, (int)Math.round((double)(context.mouseX - sandbox.x) * (double)this.getRuntimeWidth() / (double)Math.max(1, sandbox.w)));
+         this.contextUiY = Math.max(0, (int)Math.round((double)(context.mouseY - sandbox.y) * (double)this.getRuntimeHeight() / (double)Math.max(1, sandbox.h)));
+         return super.mouseClicked(context);
       }
 
       
       boolean canvasClicked = super.mouseClicked(context);
-      if (this.area.isInside(context) && (context.mouseButton == 1 || context.mouseButton == 2)) {
+      if (this.area.isInside(context) && context.mouseButton == 2) {
          this.panningSandbox = true;
          this.lastPanX = context.mouseX;
          this.lastPanY = context.mouseY;

@@ -43,6 +43,7 @@ public class GuiStringFolderList extends GuiStringListElement
     private int dragMouseOffsetY;
     private boolean visualDragging;
     private boolean contextFile;
+    private String contextPath = "";
     private static final int DIAGNOSTIC_WARNING_COLOR = -16128;
     private static final int DIAGNOSTIC_ERROR_COLOR = -65536;
 
@@ -120,12 +121,18 @@ public class GuiStringFolderList extends GuiStringListElement
         return this.contextFile;
     }
 
+    public String getContextPath()
+    {
+        return this.contextPath;
+    }
+
     @Override
     public boolean mouseClicked(GuiContext context)
     {
         if (context.mouseButton == 1)
         {
             this.contextFile = false;
+            this.contextPath = "";
         }
         if (this.scroll.isInside(context))
         {
@@ -144,6 +151,7 @@ public class GuiStringFolderList extends GuiStringListElement
                 if (context.mouseButton == 1 && entry != null)
                 {
                     this.contextFile = !entry.folder;
+                    this.contextPath = entry.path;
                 }
                 if (context.mouseButton == 0 && entry != null)
                 {

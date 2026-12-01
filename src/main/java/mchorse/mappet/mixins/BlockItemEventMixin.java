@@ -1,20 +1,20 @@
 package mchorse.mappet.mixins;
 
 import mchorse.mappet.CommonProxy;
+import mchorse.mappet.client.ClientBlockPlaceSync;
 import mchorse.mappet.compat.events.legacy.LegacyEvents;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.class_1269;
 import net.minecraft.class_1657;
 import net.minecraft.class_1747;
 import net.minecraft.class_1750;
 import net.minecraft.class_1799;
 import net.minecraft.class_1937;
-import net.minecraft.class_2246;
 import net.minecraft.class_2338;
 import net.minecraft.class_2680;
-import net.minecraft.class_310;
 import net.minecraft.class_3414;
 import net.minecraft.class_3419;
-import net.minecraft.class_638;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -68,19 +68,8 @@ public abstract class BlockItemEventMixin {
          class_2680 current = world.method_8320(priorPos);
          world.method_8413(priorPos, current, current, 3);
       }
-      class_310 client = class_310.method_1551();
-      class_638 cworld = client == null ? null : client.field_1687;
-      if (cworld != null && cworld != world) {
-         cworld.method_8652(pos, state, 3);
-         if (client.field_1769 != null) {
-            client.field_1769.method_18145(pos.method_10263(), pos.method_10264(), pos.method_10260());
-         }
-         if (priorPos != null && !priorPos.equals(pos)) {
-            cworld.method_8652(priorPos, class_2246.field_10124.method_9564(), 3);
-            if (client.field_1769 != null) {
-               client.field_1769.method_18145(priorPos.method_10263(), priorPos.method_10264(), priorPos.method_10260());
-            }
-         }
+      if (FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT) {
+         ClientBlockPlaceSync.sync(world, pos, state, priorPos);
       }
       class_1657 player = context.method_8036();
       if (player != null && !player.method_31549().field_7477) {

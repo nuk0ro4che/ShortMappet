@@ -17,7 +17,6 @@ import mchorse.mappet.api.ui.components.UIGraphicsComponent;
 import mchorse.mappet.api.ui.components.UIIconComponent;
 import mchorse.mappet.api.ui.components.UILabelBaseComponent;
 import mchorse.mappet.api.ui.components.UILayoutComponent;
-import mchorse.mappet.api.ui.components.UIMorphComponent;
 import mchorse.mappet.api.ui.components.UIParentComponent;
 import mchorse.mappet.api.ui.components.UIStringListComponent;
 import mchorse.mappet.api.ui.components.UITextboxComponent;
@@ -381,7 +380,7 @@ public class GuiUIEditorCanvas extends GuiCanvas {
                   px = (int)(target >> 32);
                   py = (int)(target & 0xffffffffL);
                }
-               this.setComponentBounds(this.selected, px, py, this.dragStartWidth, this.dragStartHeight);
+               this.moveComponent(this.selected, px, py, this.dragStartWidth, this.dragStartHeight);
             } else if (this.dragTool == Tool.RESIZE) {
                this.resizeSelected(uiDx, uiDy);
                if (snap) {
@@ -393,7 +392,7 @@ public class GuiUIEditorCanvas extends GuiCanvas {
                float anchorY = this.clamp((float)(y - area.y) / (float)Math.max(1, area.h));
                this.selected.anchorX(anchorX);
                this.selected.anchorY(anchorY);
-               this.setComponentBounds(this.selected, this.dragStartComponentX, this.dragStartComponentY, this.dragStartWidth, this.dragStartHeight);
+               this.moveComponent(this.selected, this.dragStartComponentX, this.dragStartComponentY, this.dragStartWidth, this.dragStartHeight);
             }
             this.syncRuntimeBounds(this.selected);
             this.lastComponentX = x;
@@ -749,15 +748,12 @@ public class GuiUIEditorCanvas extends GuiCanvas {
 
       for (GuiMorphRenderer renderer : this.runtimeHost.getChildren(GuiMorphRenderer.class, new ArrayList<GuiMorphRenderer>(), true)) {
          areas.add(new MorphRendererArea(renderer));
-         UIComponent component = this.getMorphComponent(renderer);
-         if (component != null) {
-            
 
-
-
-            Area target = this.getDataArea(component);
-            renderer.area.set(target.x, target.y, target.w, target.h);
-         }
+         /* Map by the renderer's own runtime area instead of looking the component up by ID.
+          * Morphs without an ID (or with an animated wrapper) used to be left at their raw
+          * runtime coordinates, which made the model render away from its editor frame. */
+         Area target = this.projectRuntimeArea(this.getAbsoluteRuntimeArea(renderer));
+         renderer.area.set(target.x, target.y, target.w, target.h);
       }
 
       return areas;
@@ -823,7 +819,11 @@ public class GuiUIEditorCanvas extends GuiCanvas {
             bestY = this.snapToGrid(area.ey() - h);
          }
       }
-      return (long)bestX << 32 | (long)bestY & 0xffffffffL;
+      /* Snapping happens in absolute runtime coordinates (so siblings from the same
+       * parent can be compared), but moveComponent() expects coordinates relative to
+       * the component's parent. Convert back or nested components (e.g. morphs in a
+       * layout) jump by the parent's position as soon as dragging starts. */
+      return ((long)(bestX - offset[0]) << 32) | (long)(bestY - offset[1]) & 0xffffffffL;
    }
 
    private List<UIComponent> getSiblings(UIComponent target) {
@@ -1118,22 +1118,39 @@ public class GuiUIEditorCanvas extends GuiCanvas {
       return -1;
    }
 
-   private Area getParentRelativeArea(GuiElement element) {
-      GuiElement direct = element;
-      if (direct.getParent() instanceof AnimatedUIComponentElement) {
-         direct = direct.getParent();
+   /**
+    * Return the parent GuiElement that actually owns the layout. Animated components
+    * wrap their element in an extra container, so skip it when looking up the parent.
+    */
+   private GuiElement getLayoutParent(GuiElement element) {
+      GuiElement parent = element.getParent();
+      if (parent instanceof AnimatedUIComponentElement) {
+         parent = parent.getParent();
       }
+      return parent;
+   }
 
-      return new Area(direct.area.x, direct.area.y, direct.area.w, direct.area.h);
+   /**
+    * Element areas in McLib are absolute within the runtime root: a child's flex
+    * already includes its parent's position. To get the coordinates the editor stores
+    * in {@link UIComponent#x}/{@link UIComponent#y} we have to subtract the parent.
+    */
+   private Area getParentRelativeArea(GuiElement element) {
+      GuiElement parent = this.getLayoutParent(element);
+      int parentX = parent == null || parent == this.runtimeHost ? 0 : parent.area.x;
+      int parentY = parent == null || parent == this.runtimeHost ? 0 : parent.area.y;
+
+      return new Area(element.area.x - parentX, element.area.y - parentY, element.area.w, element.area.h);
    }
 
    private int[] getRuntimeParentOffset(UIComponent component) {
       if (this.runtimeContext != null && this.runtimeHost != null) {
          GuiElement element = this.findRuntimeElement(component);
          if (element != null) {
-            Area absolute = this.getAbsoluteRuntimeArea(element);
-            Area relative = this.getParentRelativeArea(element);
-            return new int[]{absolute.x - relative.x, absolute.y - relative.y};
+            GuiElement parent = this.getLayoutParent(element);
+            if (parent != null && parent != this.runtimeHost) {
+               return new int[]{parent.area.x, parent.area.y};
+            }
          }
       }
 
@@ -1141,24 +1158,10 @@ public class GuiUIEditorCanvas extends GuiCanvas {
    }
 
    private Area getAbsoluteRuntimeArea(GuiElement element) {
-      GuiElement parent = element.getParent();
-      if (parent instanceof AnimatedUIComponentElement) {
-         element = parent;
-         parent = parent.getParent();
-      }
-
-      int x = element.area.x;
-      int y = element.area.y;
-      int w = element.area.w;
-      int h = element.area.h;
-      while (parent != null && parent != this.runtimeHost) {
-         x += parent.area.x;
-         y += parent.area.y;
-         parent = parent.getParent();
-      }
-      Area area = new Area();
-      area.setPoints(x, y, x + w, y + h);
-      return area;
+      /* area.x/y are already absolute within the runtime tree (see getParentRelativeArea).
+       * Summing the parents here used to double the offsets and moved morph previews
+       * away from their selection frame. */
+      return new Area(element.area.x, element.area.y, element.area.w, element.area.h);
    }
 
    private ResizeHandle getResizeHandle(Area area, int x, int y) {
@@ -1196,13 +1199,23 @@ public class GuiUIEditorCanvas extends GuiCanvas {
       this.setComponentBounds(this.selected, left, top, right - left, bottom - top);
    }
 
+   private void moveComponent(UIComponent component, int left, int top, int width, int height) {
+      int safeWidth = Math.max(1, width);
+      int safeHeight = Math.max(1, height);
+
+      /* Moving must not touch w/h. Re-snapping them here changed the component's size
+       * every time it was dragged, which looked like the component shrinking. */
+      component.x(left + Math.round((float)safeWidth * component.x.anchor));
+      component.y(top + Math.round((float)safeHeight * component.y.anchor));
+   }
+
    private void setComponentBounds(UIComponent component, int left, int top, int width, int height) {
       int safeWidth = Math.max(1, width);
       int safeHeight = Math.max(1, height);
-      if (!component.x.relative) {
+      if (!component.w.relative) {
          safeWidth = this.snapToGrid(safeWidth);
       }
-      if (!component.y.relative) {
+      if (!component.h.relative) {
          safeHeight = this.snapToGrid(safeHeight);
       }
       component.w(safeWidth);
@@ -1309,11 +1322,13 @@ public class GuiUIEditorCanvas extends GuiCanvas {
    }
 
    private void syncRuntimeBounds(UIComponent component) {
-      if (this.runtimeContext == null || this.runtimeHost == null || component == null || component.id == null || component.id.isEmpty()) {
+      if (this.runtimeContext == null || this.runtimeHost == null || component == null) {
          return;
       }
 
-      GuiElement element = this.runtimeContext.getElement(component.id);
+      /* Resolve through findRuntimeElement() so components without an ID (including
+       * morphs loaded from scripts) can be moved in the editor as well. */
+      GuiElement element = this.findRuntimeElement(component);
       if (element == null) {
          return;
       }
@@ -1350,20 +1365,6 @@ public class GuiUIEditorCanvas extends GuiCanvas {
 
       for (UIComponent component : this.getComponents()) {
          if (component instanceof UIStringListComponent && component.id != null && !component.id.isEmpty() && this.runtimeContext.getElement(component.id) == list) {
-            return component;
-         }
-      }
-
-      return null;
-   }
-
-   private UIComponent getMorphComponent(GuiMorphRenderer renderer) {
-      if (this.runtimeContext == null) {
-         return null;
-      }
-
-      for (UIComponent component : this.getComponents()) {
-         if (component instanceof UIMorphComponent && component.id != null && !component.id.isEmpty() && this.runtimeContext.getElement(component.id) == renderer) {
             return component;
          }
       }

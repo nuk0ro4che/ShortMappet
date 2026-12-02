@@ -709,7 +709,10 @@ public class GuiUIFilePanel extends GuiMappetDashboardPanel<UIFile> {
       this.rebuildInspectorElements();
       this.properties.add(new IGuiElement[]{this.propertyTabs, this.propertyScroll});
       this.iconBar.add(new IGuiElement[]{this.previewInGame, this.propertiesToggleIcon, this.hierarchyToggleIcon});
-      this.editor.add(new IGuiElement[]{this.hierarchyPanel, this.preview, this.properties});
+      /* The canvas covers the whole editor, so the hierarchy overlay has to be added
+       * after it. Otherwise the canvas receives mouse clicks first and the hierarchy
+       * list cannot be selected. */
+      this.editor.add(new IGuiElement[]{this.preview, this.hierarchyPanel, this.properties});
       this.fill(null);
    }
 

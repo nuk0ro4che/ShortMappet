@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import mchorse.mappet.Mappet;
 import mchorse.mappet.api.ui.UIContext;
 import mchorse.mappet.client.gui.utils.AnimatedUIComponentElement;
 import mchorse.mappet.client.gui.utils.GuiMorphRenderer;
@@ -98,6 +99,7 @@ public class GuiUIEditorCanvas extends GuiCanvas {
    private int gridSize = 10;
    private int contextUiX = 10;
    private int contextUiY = 10;
+   private int dragLogs;
 
    private static class StringListArea {
       private final GuiStringListElement element;
@@ -183,6 +185,7 @@ public class GuiUIEditorCanvas extends GuiCanvas {
       this.changed = changed;
       this.componentContext = componentContext;
       this.context(() -> this.componentContext == null ? null : this.componentContext.apply(this.selected));
+      Mappet.LOGGER.info("[UIEditor] canvas created (ui-editor-diag-1)");
    }
 
    public int getContextUiX() {
@@ -296,6 +299,42 @@ public class GuiUIEditorCanvas extends GuiCanvas {
       return context.keyCode == 42 || context.keyCode == 54;
    }
 
+   private String describeUnit(UIUnit unit) {
+      return unit == null ? "null" : (unit.relative ? "rel(" : "px(") + unit.value + ", " + unit.offset + ", a=" + unit.anchor + ")";
+   }
+
+   private Area describeElementArea(GuiElement element) {
+      if (element == null) {
+         return null;
+      }
+      return this.runtimeContext != null && this.runtimeHost != null ? this.getParentRelativeArea(element) : new Area(element.area.x, element.area.y, element.area.w, element.area.h);
+   }
+
+   private void logDragStart(UIComponent component, GuiElement dragElement) {
+      Area sandbox = this.getSandboxArea();
+      Area area = this.describeElementArea(dragElement);
+      Mappet.LOGGER.info("[UIEditor] dragStart cls={} id={} storedX={} storedY={} storedW={} storedH={} element={} area={} dragStart={},{} size={}x{} mouse={},{} runtime={}x{} sandbox={},{} {}x{}",
+         component.getClass().getSimpleName(), component.id, this.describeUnit(component.x), this.describeUnit(component.y), this.describeUnit(component.w), this.describeUnit(component.h),
+         dragElement == null ? "null" : dragElement.getClass().getSimpleName(),
+         area == null ? "null" : area.x + "," + area.y + "," + area.w + "," + area.h,
+         this.dragStartComponentX, this.dragStartComponentY, this.dragStartWidth, this.dragStartHeight,
+         this.dragStartMouseX, this.dragStartMouseY, this.getRuntimeWidth(), this.getRuntimeHeight(),
+         sandbox.x, sandbox.y, sandbox.w, sandbox.h);
+   }
+
+   private void logDragFrame(int mouseX, int mouseY) {
+      if (this.dragLogs <= 0 || this.selected == null) {
+         return;
+      }
+      this.dragLogs--;
+      GuiElement element = this.findRuntimeElement(this.selected);
+      Area area = this.describeElementArea(element);
+      Mappet.LOGGER.info("[UIEditor] dragFrame mouse={},{} storedX={} storedY={} area={} element={}",
+         mouseX, mouseY, this.describeUnit(this.selected.x), this.describeUnit(this.selected.y),
+         area == null ? "null" : area.x + "," + area.y + "," + area.w + "," + area.h,
+         element == null ? "null" : element.getClass().getSimpleName());
+   }
+
    public boolean mouseClicked(GuiContext context) {
       if (context.mouseButton == 0) {
          Tool clickedTool = this.getToolbarTool(context.mouseX, context.mouseY);
@@ -355,6 +394,8 @@ public class GuiUIEditorCanvas extends GuiCanvas {
             this.draggingComponent = this.dragTool != Tool.SELECT && (this.dragTool != Tool.RESIZE || this.resizeHandle != ResizeHandle.NONE);
             this.selection.accept(component);
             this.isDragging = true;
+            this.dragLogs = 10;
+            this.logDragStart(component, dragElement);
             return true;
          }
 
@@ -407,6 +448,7 @@ public class GuiUIEditorCanvas extends GuiCanvas {
                this.moveComponent(this.selected, this.dragStartComponentX, this.dragStartComponentY, this.dragStartWidth, this.dragStartHeight);
             }
             this.syncRuntimeBounds(this.selected);
+            this.logDragFrame(x, y);
             this.lastComponentX = x;
             this.lastComponentY = y;
             this.changed.run();

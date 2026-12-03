@@ -279,8 +279,17 @@ public class GuiUIEditorCanvas extends GuiCanvas {
 
    private int snapToGrid(int value) {
       Area sandbox = this.getSandboxArea();
-      int step = Math.max(1, (int)Math.round((double)this.gridSize * (double)this.getRuntimeWidth() / (double)Math.max(1, sandbox.w)));
-      return Math.round((float)value / (float)step) * step;
+      double scale = (double)this.getRuntimeWidth() / (double)Math.max(1, sandbox.w);
+      int step = Math.max(1, (int)Math.round((double)this.gridSize * scale));
+      int snapped = Math.round((float)value / (float)step) * step;
+
+      /* Only snap when the component is already close to a grid line. Hard snapping
+       * teleported components that were freely placed (e.g. created by right click)
+       * by up to half a grid cell as soon as dragging started, which looked like a
+       * sudden jump down/right. The tolerance is expressed in screen pixels. */
+      int tolerance = Math.max(1, (int)Math.round(4.0D * scale));
+
+      return Math.abs(snapped - value) <= tolerance ? snapped : value;
    }
 
    private boolean isShiftDown(GuiContext context) {

@@ -233,7 +233,7 @@ public class GuiUIEditorCanvas extends GuiCanvas {
 
    public String getViewStatus() {
       String toolName = this.tool == Tool.SELECT ? "выбор" : this.tool == Tool.MOVE ? "перемещение" : this.tool == Tool.RESIZE ? "размер" : "точка поворота";
-      return Math.round(this.sandboxZoom * 100.0D) + "%  |  Инструмент: " + toolName + "  |  ПКМ: меню  |  СКМ: панорама  |  Колесо: масштаб";
+      return Math.round(this.sandboxZoom * 100.0D) + "%  |  Инструмент: " + toolName + "  |  Shift: привязка  |  ПКМ: меню  |  СКМ: панорама  |  Колесо: масштаб";
    }
 
    public boolean keyTyped(GuiContext context) {
@@ -380,7 +380,10 @@ public class GuiUIEditorCanvas extends GuiCanvas {
             Area sandbox = this.getSandboxArea();
             int uiDx = (int)Math.round((double)(x - this.dragStartMouseX) * (double)this.getRuntimeWidth() / (double)Math.max(1, sandbox.w));
             int uiDy = (int)Math.round((double)(y - this.dragStartMouseY) * (double)this.getRuntimeHeight() / (double)Math.max(1, sandbox.h));
-            boolean snap = !this.isShiftDown(context) && this.gridSize > 1;
+            /* Free dragging by default. Snapping to the grid/alignment guides is opt-in
+             * with Shift, otherwise the first pixel of movement could teleport the
+             * component to a nearby grid line (the "jump" users saw while dragging). */
+            boolean snap = this.isShiftDown(context) && this.gridSize > 1;
             if (this.dragTool == Tool.MOVE) {
                int px = this.dragStartComponentX + uiDx;
                int py = this.dragStartComponentY + uiDy;

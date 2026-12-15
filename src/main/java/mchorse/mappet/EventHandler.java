@@ -387,7 +387,6 @@ class_2680 state = event.getState();
    }
 
    @SubscribeEvent
-   @Environment(EnvType.CLIENT)
    public void onPlayerLeftClick(LegacyEvents.PlayerInteractEvent.LeftClickBlock event) {
       class_1657 player = event.getPlayerEntity();
       if (!player.method_37908().field_9236 && !Mappet.settings.blockClick.isEmpty()) {

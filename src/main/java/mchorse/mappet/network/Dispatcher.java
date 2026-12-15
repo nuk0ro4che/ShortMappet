@@ -212,6 +212,9 @@ public class Dispatcher {
          if (client) {
             this.register(PacketDialogueFragment.class, ClientHandlerDialogueFragment.class, Side.CLIENT);
          }
+         else {
+            this.register(PacketDialogueFragment.class, "mchorse.mappet.network.client.dialogue.ClientHandlerDialogueFragment", Side.CLIENT);
+         }
 
          this.register(PacketPickReply.class, ServerHandlerPickReply.class, Side.SERVER);
          this.register(PacketFinishDialogue.class, ServerHandlerFinishDialogue.class, Side.SERVER);
@@ -251,6 +254,9 @@ public class Dispatcher {
          if (client) {
             this.register(PacketContentNames.class, ClientHandlerContentNames.class, Side.CLIENT);
          }
+         else {
+            this.register(PacketContentNames.class, "mchorse.mappet.network.client.content.ClientHandlerContentNames", Side.CLIENT);
+         }
 
          this.register(PacketContentExit.class, ServerHandlerContentExit.class, Side.SERVER);
          if (client) {
@@ -274,6 +280,9 @@ public class Dispatcher {
          if (client) {
             this.register(PacketNpcStateChange.class, ClientHandlerNpcStateChange.class, Side.CLIENT);
          }
+         else {
+            this.register(PacketNpcStateChange.class, "mchorse.mappet.network.client.npc.ClientHandlerNpcStateChange", Side.CLIENT);
+         }
 
          if (client) {
             this.register(PacketNpcState.class, ClientHandlerNpcState.class, Side.CLIENT);
@@ -290,9 +299,15 @@ public class Dispatcher {
          if (client) {
             this.register(PacketQuest.class, ClientHandlerQuest.class, Side.CLIENT);
          }
+         else {
+            this.register(PacketQuest.class, "mchorse.mappet.network.client.quests.ClientHandlerQuest", Side.CLIENT);
+         }
 
          if (client) {
             this.register(PacketQuests.class, ClientHandlerQuests.class, Side.CLIENT);
+         }
+         else {
+            this.register(PacketQuests.class, "mchorse.mappet.network.client.quests.ClientHandlerQuests", Side.CLIENT);
          }
 
          this.register(PacketQuestAction.class, ServerHandlerQuestAction.class, Side.SERVER);
@@ -300,10 +315,16 @@ public class Dispatcher {
          if (client) {
             this.register(PacketFactions.class, ClientHandlerFactions.class, Side.CLIENT);
          }
+         else {
+            this.register(PacketFactions.class, "mchorse.mappet.network.client.factions.ClientHandlerFactions", Side.CLIENT);
+         }
 
          this.register(PacketRequestFactions.class, ServerHandlerRequestFactions.class, Side.SERVER);
          if (client) {
             this.register(PacketEventHotkeys.class, ClientHandlerEventPlayerHotkeys.class, Side.CLIENT);
+         }
+         else {
+            this.register(PacketEventHotkeys.class, "mchorse.mappet.network.client.events.ClientHandlerEventPlayerHotkeys", Side.CLIENT);
          }
 
          this.register(PacketEventHotkey.class, ServerHandlerEventHotkey.class, Side.SERVER);
@@ -319,7 +340,7 @@ public class Dispatcher {
             this.register(PacketEntityTransition.class, ClientHandlerEntityTransition.class, Side.CLIENT);
             this.register(PacketHudVisibility.class, ClientHandlerHudVisibility.class, Side.CLIENT);
             this.register(PacketHudPosition.class, ClientHandlerHudPosition.class, Side.CLIENT);
-             this.register(PacketHudScale.class, ClientHandlerHudScale.class, Side.CLIENT);
+            this.register(PacketHudScale.class, ClientHandlerHudScale.class, Side.CLIENT);
             this.register(PacketHandState.class, ClientHandlerHandState.class, Side.CLIENT);
             this.register(PacketHandMorphAnimation.class, ClientHandlerHandMorphAnimation.class, Side.CLIENT);
             this.register(PacketScriptSearchResults.class, ClientHandlerScriptSearchResults.class, Side.CLIENT);
@@ -341,6 +362,32 @@ public class Dispatcher {
             this.register(PacketPlayModelAnimation.class, ClientHandlerPlayModelAnimation.class, Side.CLIENT);
             this.register(PacketVoicechatMute.class, ClientHandlerVoicechatMute.class, Side.CLIENT);
          }
+         else {
+            this.register(PacketCameraShake.class, "mchorse.mappet.network.client.scripts.ClientHandlerCameraShake", Side.CLIENT);
+            this.register(PacketEntityRotations.class, "mchorse.mappet.network.client.scripts.ClientHandlerEntityRotations", Side.CLIENT);
+            this.register(PacketVisionZone.class, "mchorse.mappet.network.client.scripts.ClientHandlerVisionZone", Side.CLIENT);
+            this.register(PacketEntityTransition.class, "mchorse.mappet.network.client.scripts.ClientHandlerEntityTransition", Side.CLIENT);
+            this.register(PacketHudVisibility.class, "mchorse.mappet.network.client.scripts.ClientHandlerHudVisibility", Side.CLIENT);
+            this.register(PacketHudPosition.class, "mchorse.mappet.network.client.scripts.ClientHandlerHudPosition", Side.CLIENT);
+            this.register(PacketHudScale.class, "mchorse.mappet.network.client.scripts.ClientHandlerHudScale", Side.CLIENT);
+            this.register(PacketHandState.class, "mchorse.mappet.network.client.scripts.ClientHandlerHandState", Side.CLIENT);
+            this.register(PacketHandMorphAnimation.class, "mchorse.mappet.network.client.scripts.ClientHandlerHandMorphAnimation", Side.CLIENT);
+            this.register(PacketScriptSearchResults.class, "mchorse.mappet.network.client.scripts.ClientHandlerScriptSearchResults", Side.CLIENT);
+            this.register(PacketScriptDiagnosticCode.class, "mchorse.mappet.network.client.scripts.ClientHandlerScriptDiagnosticCode", Side.CLIENT);
+            this.register(PacketScriptStamp.class, "mchorse.mappet.network.client.scripts.ClientHandlerScriptStamp", Side.CLIENT);
+            this.register(PacketClientScriptFlags.class, "mchorse.mappet.network.client.scripts.ClientHandlerClientScriptFlags", Side.CLIENT);
+            this.register(PacketClientSetting.class, "mchorse.mappet.network.client.scripts.ClientHandlerClientSetting", Side.CLIENT);
+            this.register(PacketClientScriptExecute.class, "mchorse.mappet.network.client.scripts.ClientHandlerClientScriptExecute", Side.CLIENT);
+            this.register(PacketMousePosition.class, "mchorse.mappet.network.client.scripts.ClientHandlerMousePosition", Side.CLIENT);
+            this.register(PacketCancelDeath.class, "mchorse.mappet.network.client.scripts.ClientHandlerCancelDeath", Side.CLIENT);
+            this.register(PacketMovementLock.class, "mchorse.mappet.network.client.scripts.ClientHandlerMovementLock", Side.CLIENT);
+            this.register(PacketSprintHunger.class, "mchorse.mappet.network.client.scripts.ClientHandlerSprintHunger", Side.CLIENT);
+            this.register(PacketBlockBreakSpeed.class, "mchorse.mappet.network.client.scripts.ClientHandlerBlockBreakSpeed", Side.CLIENT);
+            this.register(PacketOpenWeb.class, "mchorse.mappet.network.client.scripts.ClientHandlerOpenWeb", Side.CLIENT);
+            this.register(PacketPlayerAction.class, "mchorse.mappet.network.client.scripts.ClientHandlerPlayerAction", Side.CLIENT);
+            this.register(PacketPlayModelAnimation.class, "mchorse.mappet.network.client.scripts.ClientHandlerPlayModelAnimation", Side.CLIENT);
+            this.register(PacketVoicechatMute.class, "mchorse.mappet.network.client.scripts.ClientHandlerVoicechatMute", Side.CLIENT);
+         }
 
          this.register(PacketClipboard.class, ServerHandlerClipboard.class, Side.SERVER);
          this.register(PacketRequestScriptSearch.class, ServerHandlerRequestScriptSearch.class, Side.SERVER);
@@ -358,6 +405,11 @@ public class Dispatcher {
          this.register(PacketRepl.class, ServerHandlerRepl.class, Side.SERVER);
          if (client) {
             this.register(PacketSound.class, ClientHandlerSound.class, Side.CLIENT);
+         }
+         else {
+            this.register(PacketSound.class, "mchorse.mappet.network.client.scripts.ClientHandlerSound", Side.CLIENT);
+         }
+         if (client) {
             this.register(PacketManagedSound.class, ClientHandlerManagedSound.class, Side.CLIENT);
          }
 
@@ -365,15 +417,29 @@ public class Dispatcher {
 
          if (client) {
             this.register(PacketWorldMorph.class, ClientHandlerWorldMorph.class, Side.CLIENT);
+         }
+         else {
+            this.register(PacketWorldMorph.class, "mchorse.mappet.network.client.scripts.ClientHandlerWorldMorph", Side.CLIENT);
+         }
+         if (client) {
             this.register(PacketShader.class, ClientHandlerShader.class, Side.CLIENT);
+         }
+         else {
+            this.register(PacketShader.class, "mchorse.mappet.network.client.scripts.ClientHandlerShader", Side.CLIENT);
          }
 
          if (client) {
             this.register(PacketHUDScene.class, ClientHandlerHUDScene.class, Side.CLIENT);
          }
+         else {
+            this.register(PacketHUDScene.class, "mchorse.mappet.network.client.huds.ClientHandlerHUDScene", Side.CLIENT);
+         }
 
          if (client) {
             this.register(PacketHUDMorph.class, ClientHandlerHUDMorph.class, Side.CLIENT);
+         }
+         else {
+            this.register(PacketHUDMorph.class, "mchorse.mappet.network.client.huds.ClientHandlerHUDMorph", Side.CLIENT);
          }
 
          if (client) {
@@ -390,15 +456,29 @@ public class Dispatcher {
          if (client) {
             this.register(PacketCloseUI.class, ClientHandlerCloseUI.class, Side.CLIENT);
          }
+         else {
+            this.register(PacketCloseUI.class, "mchorse.mappet.network.client.ui.ClientHandlerCloseUI", Side.CLIENT);
+         }
 
          this.register(PacketRequestLogs.class, ServerHandlerLogs.class, Side.SERVER);
          if (client) {
             this.register(PacketLogs.class, ClientHandlerLogs.class, Side.CLIENT);
          }
+         else {
+            this.register(PacketLogs.class, "mchorse.mappet.network.client.logs.ClientHandlerLogs", Side.CLIENT);
+         }
 
          if (client) {
             this.register(PacketChangedBoundingBox.class, ClientHandlerChangedBoundingBox.class, Side.CLIENT);
+         }
+         else {
+            this.register(PacketChangedBoundingBox.class, "mchorse.mappet.network.client.utils.ClientHandlerChangedBoundingBox", Side.CLIENT);
+         }
+         if (client) {
             this.register(PacketVirtualWorldLight.class, ClientHandlerVirtualWorldLight.class, Side.CLIENT);
+         }
+         else {
+            this.register(PacketVirtualWorldLight.class, "mchorse.mappet.network.client.scripts.ClientHandlerVirtualWorldLight", Side.CLIENT);
          }
 
       }

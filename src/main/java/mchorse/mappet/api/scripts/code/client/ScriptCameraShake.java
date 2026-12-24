@@ -5,8 +5,8 @@ import mchorse.mappet.api.scripts.user.data.ScriptVector;
 import mchorse.mappet.camera.CameraShake;
 import mchorse.mappet.capabilities.character.Character;
 import mchorse.mappet.network.Dispatcher;
-import mchorse.mappet.network.client.scripts.ClientHandlerCameraShake;
 import mchorse.mappet.network.common.scripts.PacketCameraShake;
+import mchorse.mappet.utils.ClientBridge;
 import net.minecraft.class_1657;
 import net.minecraft.class_3222;
 
@@ -94,7 +94,7 @@ public class ScriptCameraShake implements ICameraShake {
       if (this.player instanceof class_3222) {
          Dispatcher.sendTo(packet, (class_3222)this.player);
       } else {
-         ClientHandlerCameraShake.apply(packet);
+         ClientBridge.applyCameraShake(packet);
       }
    }
 }

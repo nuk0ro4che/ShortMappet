@@ -1,10 +1,10 @@
 package mchorse.mappet.api.scripts.code.entities;
 
 import mchorse.mappet.api.scripts.user.entities.ILocalMorph;
-import mchorse.mappet.client.RenderingHandler;
 import mchorse.mappet.client.morphs.WorldMorph;
 import mchorse.mappet.network.Dispatcher;
 import mchorse.mappet.network.common.scripts.PacketWorldMorph;
+import mchorse.mappet.utils.ClientBridge;
 import mchorse.metamorph.api.morphs.AbstractMorph;
 import net.minecraft.class_1657;
 import net.minecraft.class_3222;
@@ -56,9 +56,9 @@ public class ScriptLocalMorph implements ILocalMorph {
       if (this.player instanceof class_3222) {
          Dispatcher.sendTo(new PacketWorldMorph(this.worldMorph), (class_3222)this.player);
       } else if (this.worldMorph.remove) {
-         RenderingHandler.removeWorldMorph(this.worldMorph.id);
+         ClientBridge.removeWorldMorph(this.worldMorph.id);
       } else {
-         RenderingHandler.addOrReplaceWorldMorph(this.worldMorph);
+         ClientBridge.addOrReplaceWorldMorph(this.worldMorph);
       }
    }
 }

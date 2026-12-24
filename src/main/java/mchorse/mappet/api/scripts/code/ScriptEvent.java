@@ -12,7 +12,7 @@ import mchorse.mappet.api.scripts.user.entities.IScriptEntity;
 import mchorse.mappet.api.scripts.user.entities.IScriptNpc;
 import mchorse.mappet.api.scripts.user.entities.IScriptPlayer;
 import mchorse.mappet.api.utils.DataContext;
-import mchorse.mappet.client.ClientEventHandler;
+import mchorse.mappet.utils.ClientBridge;
 import net.minecraft.class_1657;
 import net.minecraft.class_2561;
 import org.openjdk.nashorn.api.scripting.ScriptObjectMirror;
@@ -111,7 +111,7 @@ public class ScriptEvent implements IScriptEvent {
    public String scheduleScript(String script, String function, int delay) {
       ScriptExecutionFork fork = new ScriptExecutionFork(this.context.copy(), script, function, delay);
       if (this.context.isClient()) {
-         ClientEventHandler.instance().addExecutable(fork);
+         ClientBridge.addClientExecutable(fork);
       } else {
          CommonProxy.eventHandler.addExecutable(fork);
       }
@@ -122,7 +122,7 @@ public class ScriptEvent implements IScriptEvent {
       if (function != null && function.isFunction()) {
          ScriptExecutionFork fork = new ScriptExecutionFork(this.context.copy(), function, delay);
          if (this.context.isClient()) {
-            ClientEventHandler.instance().addExecutable(fork);
+            ClientBridge.addClientExecutable(fork);
          } else {
             CommonProxy.eventHandler.addExecutable(fork);
          }
@@ -136,7 +136,7 @@ public class ScriptEvent implements IScriptEvent {
       if (consumer != null) {
          ScriptExecutionFork fork = new ScriptExecutionFork(this.context.copy(), consumer, delay);
          if (this.context.isClient()) {
-            ClientEventHandler.instance().addExecutable(fork);
+            ClientBridge.addClientExecutable(fork);
          } else {
             CommonProxy.eventHandler.addExecutable(fork);
          }
@@ -148,7 +148,7 @@ public class ScriptEvent implements IScriptEvent {
 
    public boolean cancelScheduleScript(String taskId) {
       if (this.context.isClient()) {
-         return ClientEventHandler.instance().removeExecutable(taskId);
+         return ClientBridge.removeClientExecutable(taskId);
       }
       return CommonProxy.eventHandler.removeExecutable(taskId);
    }

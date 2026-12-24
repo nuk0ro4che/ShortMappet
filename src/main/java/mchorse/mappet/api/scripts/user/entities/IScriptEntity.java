@@ -260,7 +260,7 @@ public interface IScriptEntity {
 
 
 
-   boolean setMorph(String morphNbt);
+   boolean setMorph(Object morphNbt);
 
    default void displayMorph(AbstractMorph morph, int expiration, double x, double y, double z) {
       this.displayMorph(morph, expiration, x, y, z, true);

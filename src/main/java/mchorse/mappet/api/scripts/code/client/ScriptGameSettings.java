@@ -2,12 +2,10 @@ package mchorse.mappet.api.scripts.code.client;
 
 import mchorse.mappet.api.scripts.user.client.IGameSettings;
 import mchorse.mappet.network.Dispatcher;
-import mchorse.mappet.network.client.scripts.ClientHandlerClientSetting;
-import mchorse.mappet.network.client.scripts.ClientHandlerKeyBinding;
-import mchorse.mappet.network.client.scripts.ClientHandlerMouseSensitivity;
 import mchorse.mappet.network.common.scripts.PacketClientSetting;
 import mchorse.mappet.network.common.scripts.PacketKeyBinding;
 import mchorse.mappet.network.common.scripts.PacketMouseSensitivity;
+import mchorse.mappet.utils.ClientBridge;
 import net.minecraft.class_1657;
 import net.minecraft.class_3222;
 
@@ -22,7 +20,7 @@ public class ScriptGameSettings implements IGameSettings {
       if (this.player instanceof class_3222) {
          Dispatcher.sendTo(new PacketClientSetting(setting, value), (class_3222)this.player);
       } else {
-         ClientHandlerClientSetting.apply(setting, value);
+         ClientBridge.applyClientSetting(setting, value);
       }
    }
 
@@ -51,7 +49,7 @@ public class ScriptGameSettings implements IGameSettings {
          return ClientMouseSensitivityCache.get(this.player.method_5667());
       }
 
-      double value = ClientHandlerMouseSensitivity.getLocalSensitivity();
+      double value = ClientBridge.getLocalMouseSensitivity();
       ClientMouseSensitivityCache.set(this.player.method_5667(), value);
 
       return value;
@@ -70,7 +68,7 @@ public class ScriptGameSettings implements IGameSettings {
       if (this.player instanceof class_3222) {
          Dispatcher.sendTo(packet, (class_3222)this.player);
       } else {
-         ClientHandlerKeyBinding.apply(packet);
+         ClientBridge.applyKeyBinding(packet);
       }
    }
 
@@ -79,7 +77,7 @@ public class ScriptGameSettings implements IGameSettings {
       if (this.player instanceof class_3222) {
          Dispatcher.sendTo(packet, (class_3222)this.player);
       } else {
-         ClientHandlerKeyBinding.apply(packet);
+         ClientBridge.applyKeyBinding(packet);
       }
    }
 
@@ -88,7 +86,7 @@ public class ScriptGameSettings implements IGameSettings {
          Dispatcher.sendTo(new PacketKeyBinding(PacketKeyBinding.REQUEST, id, ""), (class_3222)this.player);
          return ClientKeyBindingCache.get(this.player.method_5667(), id);
       }
-      return ClientHandlerKeyBinding.getBindingKey(id);
+      return ClientBridge.getClientKeyBinding(id);
    }
 
    public void activateKeyBinding(String id) {
@@ -96,7 +94,7 @@ public class ScriptGameSettings implements IGameSettings {
       if (this.player instanceof class_3222) {
          Dispatcher.sendTo(packet, (class_3222)this.player);
       } else {
-         ClientHandlerKeyBinding.apply(packet);
+         ClientBridge.applyKeyBinding(packet);
       }
    }
 }

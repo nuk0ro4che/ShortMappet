@@ -21,19 +21,11 @@ import mchorse.mappet.api.huds.HUDScene;
 import mchorse.mappet.api.shaders.ShaderFile;
 import mchorse.mappet.api.shaders.ShaderParameters;
 import mchorse.mappet.api.scripts.code.client.ClientClipboardCache;
-import mchorse.mappet.client.ClientMovementLockState;
-import mchorse.mappet.client.ClientSprintHungerState;
-import mchorse.mappet.client.RenderingHandler;
-import mchorse.mappet.network.client.scripts.ClientHandlerSound;
-import mchorse.mappet.network.client.scripts.ClientHandlerMousePosition;
-import mchorse.mappet.network.client.scripts.ClientHandlerClipboard;
 import mchorse.mappet.api.scripts.client.ClientScriptExecutor;
 import mchorse.mappet.api.scripts.code.client.ScriptCameraShake;
 import mchorse.mappet.api.scripts.code.client.ScriptGameSettings;
 import mchorse.mappet.api.scripts.code.sounds.ManagedSoundRegistry;
 import mchorse.mappet.api.scripts.code.sounds.ScriptManagedSound;
-import mchorse.mappet.api.scripts.code.sounds.ScriptClientManagedSound;
-import mchorse.mappet.client.sounds.ClientManagedSoundManager;
 import mchorse.mappet.api.scripts.code.client.ScriptAllHud;
 import mchorse.mappet.api.scripts.code.items.ScriptInventory;
 import mchorse.mappet.api.scripts.code.render.ScriptHand;
@@ -101,18 +93,15 @@ import net.minecraft.class_2735;
 import net.minecraft.class_2743;
 import net.minecraft.class_2770;
 import net.minecraft.class_2960;
-import net.minecraft.class_310;
 import net.minecraft.class_3222;
 import net.minecraft.class_1324;
 import net.minecraft.class_5134;
 import net.minecraft.class_1309;
-import net.minecraft.class_746;
 import mchorse.mappet.utils.MappetSprintSpeed;
 import mchorse.mappet.utils.MappetBlockBreakSpeed;
 import mchorse.mappet.utils.MappetMovementLock;
 import mchorse.mappet.utils.MappetSprintHunger;
 import net.minecraft.class_3419;
-import net.minecraft.class_329;
 import net.minecraft.class_5894;
 import net.minecraft.class_5903;
 import net.minecraft.class_5904;
@@ -120,7 +109,7 @@ import net.minecraft.class_5905;
 import net.minecraft.class_2561.class_2562;
 import org.openjdk.nashorn.api.scripting.ScriptObjectMirror;
 import mchorse.mappet.network.common.scripts.PacketPlayerAction;
-import net.minecraft.class_429;
+import mchorse.mappet.utils.ClientBridge;
 
 
 public class ScriptPlayer extends ScriptEntity<class_1657> implements IScriptPlayer {
@@ -190,8 +179,8 @@ public class ScriptPlayer extends ScriptEntity<class_1657> implements IScriptPla
       if (this.entity instanceof class_3222) {
          MappetMovementLock.setJumpDisabled(this.entity.method_5667(), disabled);
          Dispatcher.sendTo(new PacketMovementLock(PacketMovementLock.JUMP, disabled), (class_3222)this.entity);
-      } else if (this.entity instanceof class_746) {
-         ClientMovementLockState.setJumpDisabled(disabled);
+      } else if (ClientBridge.isClientPlayer(this.entity)) {
+         ClientBridge.setJumpDisabled(disabled);
       }
    }
 
@@ -199,8 +188,8 @@ public class ScriptPlayer extends ScriptEntity<class_1657> implements IScriptPla
       if (this.entity instanceof class_3222) {
          MappetMovementLock.setSprintDisabled(this.entity.method_5667(), disabled);
          Dispatcher.sendTo(new PacketMovementLock(PacketMovementLock.SPRINT, disabled), (class_3222)this.entity);
-      } else if (this.entity instanceof class_746) {
-         ClientMovementLockState.setSprintDisabled(disabled);
+      } else if (ClientBridge.isClientPlayer(this.entity)) {
+         ClientBridge.setSprintDisabled(disabled);
       }
    }
 
@@ -209,7 +198,7 @@ public class ScriptPlayer extends ScriptEntity<class_1657> implements IScriptPla
          return MappetMovementLock.isJumpDisabled(this.entity.method_5667());
       }
 
-      return this.entity instanceof class_746 && ClientMovementLockState.isJumpDisabled();
+      return ClientBridge.isClientPlayer(this.entity) && ClientBridge.isJumpDisabled();
    }
 
    public boolean isSprintDisabled() {
@@ -217,7 +206,7 @@ public class ScriptPlayer extends ScriptEntity<class_1657> implements IScriptPla
          return MappetMovementLock.isSprintDisabled(this.entity.method_5667());
       }
 
-      return this.entity instanceof class_746 && ClientMovementLockState.isSprintDisabled();
+      return ClientBridge.isClientPlayer(this.entity) && ClientBridge.isSprintDisabled();
    }
 
    /**
@@ -227,8 +216,8 @@ public class ScriptPlayer extends ScriptEntity<class_1657> implements IScriptPla
       if (this.entity instanceof class_3222) {
          MappetSprintHunger.setDisabled(this.entity.method_5667(), disabled);
          Dispatcher.sendTo(new PacketSprintHunger(disabled), (class_3222)this.entity);
-      } else if (this.entity instanceof class_746) {
-         ClientSprintHungerState.setDisabled(disabled);
+      } else if (ClientBridge.isClientPlayer(this.entity)) {
+         ClientBridge.setSprintHungerDisabled(disabled);
       }
    }
 
@@ -237,15 +226,15 @@ public class ScriptPlayer extends ScriptEntity<class_1657> implements IScriptPla
          return MappetSprintHunger.isDisabled(this.entity.method_5667());
       }
 
-      return this.entity instanceof class_746 && ClientSprintHungerState.isDisabled();
+      return ClientBridge.isClientPlayer(this.entity) && ClientBridge.isSprintHungerDisabled();
    }
 
    public void disableWalking(boolean disabled) {
       if (this.entity instanceof class_3222) {
          MappetMovementLock.setWalkDisabled(this.entity.method_5667(), disabled);
          Dispatcher.sendTo(new PacketMovementLock(PacketMovementLock.WALK, disabled), (class_3222)this.entity);
-      } else if (this.entity instanceof class_746) {
-         ClientMovementLockState.setWalkDisabled(disabled);
+      } else if (ClientBridge.isClientPlayer(this.entity)) {
+         ClientBridge.setWalkDisabled(disabled);
       }
    }
 
@@ -254,7 +243,7 @@ public class ScriptPlayer extends ScriptEntity<class_1657> implements IScriptPla
          return MappetMovementLock.isWalkDisabled(this.entity.method_5667());
       }
 
-      return this.entity instanceof class_746 && ClientMovementLockState.isWalkDisabled();
+      return ClientBridge.isClientPlayer(this.entity) && ClientBridge.isWalkDisabled();
    }
 
    public void disableKey(String bind, boolean disabled) {
@@ -264,8 +253,8 @@ public class ScriptPlayer extends ScriptEntity<class_1657> implements IScriptPla
       if (this.entity instanceof class_3222) {
          MappetMovementLock.setBindLocked(this.entity.method_5667(), bind, disabled);
          Dispatcher.sendTo(new PacketKeyBinding(disabled ? PacketKeyBinding.LOCK : PacketKeyBinding.UNLOCK, bind, ""), (class_3222)this.entity);
-      } else if (this.entity instanceof class_746) {
-         ClientMovementLockState.setBindLocked(bind, disabled);
+      } else if (ClientBridge.isClientPlayer(this.entity)) {
+         ClientBridge.setBindLocked(bind, disabled);
       }
    }
 
@@ -274,14 +263,14 @@ public class ScriptPlayer extends ScriptEntity<class_1657> implements IScriptPla
          return MappetMovementLock.isBindLocked(this.entity.method_5667(), bind);
       }
 
-      return this.entity instanceof class_746 && bind != null && ClientMovementLockState.isBindLocked(bind);
+      return ClientBridge.isClientPlayer(this.entity) && bind != null && ClientBridge.isBindLocked(bind);
    }
 
    public float getBlockBreakSpeed() {
       if (this.entity instanceof class_3222) {
          Float multiplier = MappetBlockBreakSpeed.get(this.entity.method_5667());
          return multiplier == null ? 1.0F : multiplier;
-      } else if (this.entity instanceof class_746) {
+      } else if (ClientBridge.isClientPlayer(this.entity)) {
          Float multiplier = MappetBlockBreakSpeed.get(this.entity.method_5667());
          return multiplier == null ? 1.0F : multiplier;
       }
@@ -296,7 +285,7 @@ public class ScriptPlayer extends ScriptEntity<class_1657> implements IScriptPla
       if (this.entity instanceof class_3222) {
          MappetBlockBreakSpeed.set(this.entity.method_5667(), multiplier);
          Dispatcher.sendTo(new PacketBlockBreakSpeed(multiplier, false), (class_3222)this.entity);
-      } else if (this.entity instanceof class_746) {
+      } else if (ClientBridge.isClientPlayer(this.entity)) {
          MappetBlockBreakSpeed.set(this.entity.method_5667(), multiplier);
       }
    }
@@ -305,7 +294,7 @@ public class ScriptPlayer extends ScriptEntity<class_1657> implements IScriptPla
       if (this.entity instanceof class_3222) {
          MappetBlockBreakSpeed.remove(this.entity.method_5667());
          Dispatcher.sendTo(new PacketBlockBreakSpeed(1.0F, true), (class_3222)this.entity);
-      } else if (this.entity instanceof class_746) {
+      } else if (ClientBridge.isClientPlayer(this.entity)) {
          MappetBlockBreakSpeed.remove(this.entity.method_5667());
       }
    }
@@ -417,14 +406,8 @@ public String getGameMode() {
        if (this.entity instanceof class_3222) {
           return ((class_3222)this.entity).field_13974.method_14257().method_8381();
        }
-       if (this.entity instanceof class_746) {
-          class_310 client = class_310.method_1551();
-          if (client != null && client.method_1562() != null) {
-             class_640 entry = client.method_1562().method_2871(this.entity.method_5667());
-             if (entry != null && entry.method_2958() != null) {
-                return entry.method_2958().method_8381();
-             }
-          }
+       if (ClientBridge.isClientPlayer(this.entity)) {
+          return ClientBridge.getClientGameMode(this.entity);
        }
        return "survival";
     }
@@ -468,7 +451,7 @@ public String getGameMode() {
    }
 
    public void executeCommand(String command) {
-      if (this.entity instanceof class_746) {
+      if (ClientBridge.isClientPlayer(this.entity)) {
          return;
       }
       if (this.entity instanceof class_3222) {
@@ -609,8 +592,8 @@ public String getGameMode() {
       class_2561 component = class_2561.method_43470(message == null ? "" : message);
       if (this.entity instanceof class_3222) {
          ((class_3222)this.entity).method_43496(component);
-      } else if (this.entity instanceof class_746) {
-         ((class_746)this.entity).method_7353(component, false);
+      } else if (ClientBridge.isClientPlayer(this.entity)) {
+         ClientBridge.sendChatMessage(this.entity, component);
       }
    }
 
@@ -619,8 +602,8 @@ public String getGameMode() {
       if (component != null) {
          if (this.entity instanceof class_3222) {
             ((class_3222)this.entity).method_43496(component);
-         } else if (this.entity instanceof class_746) {
-            ((class_746)this.entity).method_7353(component, false);
+         } else if (ClientBridge.isClientPlayer(this.entity)) {
+            ClientBridge.sendChatMessage(this.entity, component);
          }
       }
 
@@ -652,7 +635,7 @@ public String getGameMode() {
 
       
       class_1657 targetPlayer = null;
-      if (this.entity instanceof class_746) {
+      if (ClientBridge.isClientPlayer(this.entity)) {
          
          targetPlayer = this.entity;
       } else if (this.entity instanceof class_3222) {
@@ -715,9 +698,9 @@ public String getGameMode() {
          } else {
             
             if (this.morph.remove) {
-               mchorse.mappet.client.RenderingHandler.removeWorldMorph(this.morph.id);
+               ClientBridge.removeWorldMorph(this.morph.id);
             } else if (this.morph.morph != null) {
-               mchorse.mappet.client.RenderingHandler.addOrReplaceWorldMorph(this.morph);
+               ClientBridge.addOrReplaceWorldMorph(this.morph);
             }
          }
       }
@@ -731,7 +714,7 @@ public String getGameMode() {
          marker.remove = true;
          Dispatcher.sendTo(new PacketWorldMorph(marker), (class_3222)this.entity);
       } else {
-         mchorse.mappet.client.RenderingHandler.removeWorldMorph(localId);
+         ClientBridge.removeWorldMorph(localId);
       }
    }
 
@@ -864,11 +847,8 @@ public String getGameMode() {
       if (this.entity instanceof class_3222) {
          class_5905 packet = new class_5905(fadeIn, idle, fadeOut);
          this.getMinecraftPlayer().field_13987.method_14364(packet);
-      } else if (this.entity instanceof class_746) {
-         class_310 client = class_310.method_1551();
-         if (client != null && client.field_1705 != null) {
-            client.field_1705.method_34001(fadeIn, idle, fadeOut);
-         }
+      } else if (ClientBridge.isClientPlayer(this.entity)) {
+         ClientBridge.sendTitleDurations(this.entity, fadeIn, idle, fadeOut);
       }
    }
 
@@ -876,11 +856,8 @@ public String getGameMode() {
       if (this.entity instanceof class_3222) {
          class_5904 packet = new class_5904(class_2561.method_43470(title));
          this.getMinecraftPlayer().field_13987.method_14364(packet);
-      } else if (this.entity instanceof class_746) {
-         class_310 client = class_310.method_1551();
-         if (client != null && client.field_1705 != null) {
-            client.field_1705.method_34004(class_2561.method_43470(title));
-         }
+      } else if (ClientBridge.isClientPlayer(this.entity)) {
+         ClientBridge.sendTitle(this.entity, class_2561.method_43470(title));
       }
    }
 
@@ -888,11 +865,8 @@ public String getGameMode() {
       if (this.entity instanceof class_3222) {
          class_5903 packet = new class_5903(class_2561.method_43470(title));
          this.getMinecraftPlayer().field_13987.method_14364(packet);
-      } else if (this.entity instanceof class_746) {
-         class_310 client = class_310.method_1551();
-         if (client != null && client.field_1705 != null) {
-            client.field_1705.method_34002(class_2561.method_43470(title));
-         }
+      } else if (ClientBridge.isClientPlayer(this.entity)) {
+         ClientBridge.sendSubtitle(this.entity, class_2561.method_43470(title));
       }
    }
 
@@ -900,11 +874,8 @@ public String getGameMode() {
       if (this.entity instanceof class_3222) {
          class_5894 packet = new class_5894(class_2561.method_43470(title));
          this.getMinecraftPlayer().field_13987.method_14364(packet);
-      } else if (this.entity instanceof class_746) {
-         class_310 client = class_310.method_1551();
-         if (client != null && client.field_1705 != null) {
-            client.field_1705.method_1758(class_2561.method_43470(title), false);
-         }
+      } else if (ClientBridge.isClientPlayer(this.entity)) {
+         ClientBridge.sendActionBar(this.entity, class_2561.method_43470(title));
       }
    }
 
@@ -959,7 +930,7 @@ public String getGameMode() {
          WorldUtils.playSound((class_3222)this.entity, event, soundCategory, x, y, z, volume, pitch);
       } else {
          
-         ClientHandlerSound.handle(new PacketSound(event, soundCategory, volume, pitch));
+         ClientBridge.playSound(new PacketSound(event, soundCategory, volume, pitch));
       }
    }
 
@@ -978,8 +949,7 @@ public String getGameMode() {
          Dispatcher.sendTo(packet, (class_3222)this.entity);
          return new ScriptManagedSound((class_3222)this.entity, specialId);
       }
-      ClientManagedSoundManager.handle(packet);
-      return new ScriptClientManagedSound(specialId, soundName, x, y, z, soundVolume);
+      return ClientBridge.playManagedSound(packet, specialId, soundName, x, y, z, soundVolume);
    }
 
    public IScriptManagedSound playManagedSound(String id, String event, String category, mchorse.mappet.api.scripts.user.entities.IScriptEntity target, float volume, float pitch) {
@@ -1002,8 +972,7 @@ public String getGameMode() {
          Dispatcher.sendTo(packet, player);
          return new ScriptManagedSound(player, specialId);
       }
-      ClientManagedSoundManager.handle(packet);
-      return new ScriptClientManagedSound(specialId, soundName, x, y, z, soundVolume);
+      return ClientBridge.playManagedSound(packet, specialId, soundName, x, y, z, soundVolume);
    }
 
    public IScriptManagedSound playManagedStaticSound(String id, String event, String category, float volume, float pitch) {
@@ -1017,8 +986,7 @@ public String getGameMode() {
          Dispatcher.sendTo(packet, (class_3222)this.entity);
          return new ScriptManagedSound((class_3222)this.entity, specialId);
       }
-      ClientManagedSoundManager.handle(packet);
-      return new ScriptClientManagedSound(specialId, soundName, 0.0D, 0.0D, 0.0D, soundVolume);
+      return ClientBridge.playManagedSound(packet, specialId, soundName, 0.0D, 0.0D, 0.0D, soundVolume);
    }
 
    public IScriptManagedSound getManagedSound(String id) {
@@ -1026,7 +994,7 @@ public String getGameMode() {
       if (this.entity instanceof class_3222) {
          return new ScriptManagedSound((class_3222)this.entity, specialId);
       }
-      return new ScriptClientManagedSound(specialId, ClientManagedSoundManager.getName(specialId), ClientManagedSoundManager.getX(specialId), ClientManagedSoundManager.getY(specialId), ClientManagedSoundManager.getZ(specialId), ClientManagedSoundManager.getVolume(specialId));
+      return ClientBridge.getManagedSound(specialId);
    }
 
    private String requireManagedSoundId(String id) {
@@ -1050,8 +1018,8 @@ public String getGameMode() {
       class_3419 soundCategory = category != null && !category.isEmpty() ? class_3419.valueOf(category.toUpperCase(Locale.ROOT)) : null;
       if (this.entity instanceof class_3222) {
          ((class_3222)this.entity).field_13987.method_14364(new class_2770(id, soundCategory));
-      } else if (this.entity instanceof class_746) {
-         class_310.method_1551().method_1483().method_4875(id, soundCategory);
+      } else if (ClientBridge.isClientPlayer(this.entity)) {
+         ClientBridge.stopSound(id, soundCategory);
       }
    }
 
@@ -1064,7 +1032,7 @@ public String getGameMode() {
       if (this.entity instanceof class_3222) {
          Dispatcher.sendTo(packet, (class_3222)this.entity);
       } else {
-         ClientHandlerSound.handle(packet);
+         ClientBridge.playSound(packet);
       }
    }
 
@@ -1103,7 +1071,7 @@ public String getGameMode() {
          ClientClipboardCache.set(this.entity.method_5667(), clipboard);
          Dispatcher.sendTo(new PacketClipboard(PacketClipboard.SET, clipboard), (class_3222)this.entity);
       } else {
-         ClientHandlerClipboard.set(clipboard);
+         ClientBridge.setClipboard(clipboard);
       }
    }
 
@@ -1112,7 +1080,7 @@ public String getGameMode() {
       if (this.entity instanceof class_3222) {
          Dispatcher.sendTo(packet, (class_3222)this.entity);
       } else {
-         ClientHandlerMousePosition.apply(packet);
+         ClientBridge.applyMousePosition(packet);
       }
    }
 
@@ -1121,7 +1089,7 @@ public String getGameMode() {
       if (this.entity instanceof class_3222) {
          Dispatcher.sendTo(packet, (class_3222)this.entity);
       } else {
-         ClientHandlerMousePosition.apply(packet);
+         ClientBridge.applyMousePosition(packet);
       }
       return this;
    }
@@ -1131,7 +1099,7 @@ public String getGameMode() {
       if (this.entity instanceof class_3222) {
          Dispatcher.sendTo(packet, (class_3222)this.entity);
       } else {
-         ClientHandlerMousePosition.apply(packet);
+         ClientBridge.applyMousePosition(packet);
       }
       return this;
    }
@@ -1141,7 +1109,7 @@ public String getGameMode() {
          Dispatcher.sendTo(new PacketClipboard(PacketClipboard.REQUEST), (class_3222)this.entity);
          return ClientClipboardCache.get(this.entity.method_5667());
       }
-      return ClientHandlerClipboard.get();
+      return ClientBridge.getClipboard();
    }
 
    public IGameSettings getSettings() {
@@ -1186,20 +1154,10 @@ public String getGameMode() {
                new PacketPlayerAction(action),
                (class_3222) this.entity
          );
-      } else if (this.entity instanceof class_746) {
-         class_310 client = class_310.method_1551();
-
-         if (action == PacketPlayerAction.QUIT_MINECRAFT) {
-           client.method_1574();
-         } else if (action == PacketPlayerAction.QUIT_WORLD) {
-            client.method_1490();
-         } else if (action == PacketPlayerAction.OPEN_SETTINGS) {
-            client.method_1507(
-                new class_429(client.field_1755, client.field_1690)
-            );
-        }
-    }
-}
+      } else if (ClientBridge.isClientPlayer(this.entity)) {
+         ClientBridge.sendClientAction(this.entity, action);
+      }
+   }
 
 
    public boolean openUI(IMappetUIBuilder in, boolean defaultData) {
@@ -1287,15 +1245,8 @@ public String getGameMode() {
    public boolean setupHUD(String id) {
       if (this.entity instanceof class_3222) {
          return Character.get((class_1657)this.entity).setupHUD(id, true);
-      } else if (this.entity instanceof class_746) {
-         HUDScene scene = (HUDScene)RenderingHandler.stage.scenes.get(id);
-         if (scene == null && Mappet.huds != null) {
-            scene = (HUDScene)Mappet.huds.load(id);
-            if (scene != null) {
-               RenderingHandler.stage.scenes.put(id, scene);
-            }
-         }
-         return scene != null;
+      } else if (ClientBridge.isClientPlayer(this.entity)) {
+         return ClientBridge.setupHUD(this.entity, id);
       }
       return false;
    }
@@ -1315,12 +1266,8 @@ public String getGameMode() {
    private void changeHUDMorph(String id, int index, class_2487 tag) {
       if (this.entity instanceof class_3222) {
          Character.get((class_1657)this.entity).changeHUDMorph(id, index, tag);
-      } else if (this.entity instanceof class_746) {
-         HUDScene scene = (HUDScene)RenderingHandler.stage.scenes.get(id);
-         if (scene != null && index >= 0 && index < scene.morphs.size()) {
-            HUDMorph hudMorph = (HUDMorph)scene.morphs.get(index);
-            hudMorph.morph.set(MorphManager.INSTANCE.morphFromNBT(tag));
-         }
+      } else if (ClientBridge.isClientPlayer(this.entity)) {
+         ClientBridge.changeHUDMorph(id, index, tag);
       }
    }
 
@@ -1347,15 +1294,8 @@ public String getGameMode() {
    public boolean setHUDWorldLighting(String id, boolean enabled, float intensity) {
       if (this.entity instanceof class_3222) {
          return Character.get((class_1657)this.entity).setHUDWorldLighting(id, enabled, intensity);
-      } else if (this.entity instanceof class_746) {
-         HUDScene scene = (HUDScene)RenderingHandler.stage.scenes.get(id);
-         if (scene == null) {
-            return false;
-         }
-
-         scene.worldLighting = enabled;
-         scene.worldLightingIntensity = Math.max(0.0F, Math.min(4.0F, intensity));
-         return true;
+      } else if (ClientBridge.isClientPlayer(this.entity)) {
+         return ClientBridge.setHUDWorldLighting(id, enabled, intensity);
       }
       return false;
    }
@@ -1363,34 +1303,23 @@ public String getGameMode() {
    public void closeHUD(String id) {
       if (this.entity instanceof class_3222) {
          Character.get((class_1657)this.entity).closeHUD(id);
-      } else if (this.entity instanceof class_746) {
-         if (id == null || id.isEmpty()) {
-            RenderingHandler.stage.scenes.clear();
-         } else {
-            RenderingHandler.stage.scenes.remove(id);
-         }
+      } else if (ClientBridge.isClientPlayer(this.entity)) {
+         ClientBridge.closeHUD(id);
       }
    }
 
    public void closeAllHUD() {
       if (this.entity instanceof class_3222) {
          Character.get((class_1657)this.entity).closeAllHUD();
-      } else if (this.entity instanceof class_746) {
-         RenderingHandler.stage.scenes.clear();
+      } else if (ClientBridge.isClientPlayer(this.entity)) {
+         ClientBridge.closeAllHUD();
       }
    }
 
    public INBTCompound getDisplayedHUDs() {
-      if (this.entity instanceof class_746) {
-         class_2487 tag = new class_2487();
-
-         for(Map.Entry<String, HUDScene> entry : RenderingHandler.stage.scenes.entrySet()) {
-            class_2499 sceneList = new class_2499();
-            sceneList.add(((HUDScene)entry.getValue()).serializeNBT());
-            tag.method_10566((String)entry.getKey(), sceneList);
-         }
-
-         return new ScriptNBTCompound(tag);
+      if (ClientBridge.isClientPlayer(this.entity)) {
+         Object tag = ClientBridge.getDisplayedHUDsTag(this.entity);
+         return tag instanceof class_2487 ? new ScriptNBTCompound((class_2487)tag) : new ScriptNBTCompound(new class_2487());
       }
 
       ICharacter character = Character.get((class_1657)this.entity);
@@ -1399,18 +1328,9 @@ public String getGameMode() {
    }
 
    public INBTCompound getGlobalDisplayedHUDs() {
-      if (this.entity instanceof class_746) {
-         class_2487 tag = new class_2487();
-
-         for(Map.Entry<String, HUDScene> entry : RenderingHandler.stage.scenes.entrySet()) {
-            if (((HUDScene)entry.getValue()).global) {
-               class_2499 sceneList = new class_2499();
-               sceneList.add(((HUDScene)entry.getValue()).serializeNBT());
-               tag.method_10566((String)entry.getKey(), sceneList);
-            }
-         }
-
-         return new ScriptNBTCompound(tag);
+      if (ClientBridge.isClientPlayer(this.entity)) {
+         Object tag = ClientBridge.getGlobalDisplayedHUDsTag(this.entity);
+         return tag instanceof class_2487 ? new ScriptNBTCompound((class_2487)tag) : new ScriptNBTCompound(new class_2487());
       }
 
       ICharacter character = Character.get((class_1657)this.entity);

@@ -876,13 +876,18 @@ public class ScriptEntity<T extends class_1297> implements IScriptEntity {
 
 
 
-   public boolean setMorph(String morphNbt) {
-      if (morphNbt == null || morphNbt.trim().isEmpty()) {
+   public boolean setMorph(Object morphNbt) {
+      if (!(morphNbt instanceof String)) {
+         return false;
+      }
+
+      String nbt = (String) morphNbt;
+      if (nbt.trim().isEmpty()) {
          return false;
       }
 
       try {
-         class_2487 tag = class_2522.method_10718(morphNbt);
+         class_2487 tag = class_2522.method_10718(nbt);
          AbstractMorph morph = MorphManager.INSTANCE.morphFromNBT(tag);
          return morph != null && this.setMorph(morph);
       } catch (Exception error) {
